@@ -664,6 +664,8 @@ body.sheet-open{overflow:hidden}
 .dy-note{margin:0;font-style:italic}
 .dy-btns{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media print{ .alerts,#diary-box{display:none!important} }
+
+#ferm-steps .ferm{margin:4px 0 14px}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -1908,6 +1910,7 @@ function compute(){
     ${markedIdx.length
       ? `<div class="mk-info">${yS && yS.done ? `Orari ricalcolati da quando hai messo il lievito, alle <b>${hhmm(S.marks.lievito)}</b>.` : "Orari ricalcolati dai passi che hai segnato."} Se un orario è sbagliato, toccalo e correggilo. <button type="button" class="linkish" id="mk-reset">Ricomincia</button></div>`
       : `<div class="mk-info">Quando metti il lievito tocca <b>Ho messo il lievito adesso</b>: da quel momento parte la puntata e ricalcolo tutti gli orari. Puoi segnare anche gli altri passi quando li fai.</div>`}
+    <div id="ferm-steps"></div>
     <ol class="timeline">
       ${steps.map((s,i) => { const c = s.t < 0 ? null : clock("00:00", s.real); return `<li class="tl ${s.cold?"cold":""} ${s.fold?"fold":""} ${s.done?"done":""} ${i===nextIdx?"next":""}">
         <div class="t">${c ? c.s + (c.day ? `<small>${dayW(c.day)}</small>` : "") : "prima"}</div><div class="dot"></div>
@@ -1930,6 +1933,7 @@ function compute(){
     </div>
   </details>`;
 
+  { const fs = $("#ferm-steps"), fb = $("#ferm-box"); if (fs && fb) fs.innerHTML = fb.innerHTML; }
   $("#in-hover").addEventListener("input", e => { const v = +e.target.value; $(".hero .big .num").textContent = v + "%"; $(".hero .hydro-bar b").style.left = pct(v); });
   $("#in-hover").addEventListener("change", e => { S.hOver = +e.target.value; markEdited(); compute(); });
   const rh = $("#reset-h"); if (rh) rh.onclick = () => { S.hOver = null; save(); compute(); };
@@ -2594,7 +2598,12 @@ $("#home-formulas").addEventListener("click", e => { const b = e.target.closest(
   S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(`${RECIPES[S.style].l}: ora scegli le farine`); });
 $("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
   if (e.target.closest("#home-addflour")){ go("farine"); setTimeout(() => $("#custom-card").scrollIntoView({behavior:"smooth"}), 60); } });
-setInterval(() => { if (!$("#v-home").hidden) renderHome(); }, 60000);
+setInterval(() => {
+  if (!$("#v-home").hidden) renderHome();
+  /* aggiorna la linea "adesso" del grafico mentre il pane è in corso, ma mai mentre stai scrivendo o scegliendo un orario */
+  const a = document.activeElement, busy = a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+  if (!$("#v-impasto").hidden && S.marks && S.marks.lievito && !busy){ const y = scrollY; compute(); scrollTo(0, y); }
+}, 60000);
 
 /* ===== navigazione ===== */
 const VIEWS = ["home","impasto","farine","tecnica","lieviti"];
