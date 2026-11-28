@@ -665,7 +665,9 @@ body.sheet-open{overflow:hidden}
 .dy-btns{display:flex;justify-content:space-between;align-items:center;gap:8px}
 @media print{ .alerts,#diary-box{display:none!important} }
 
-#ferm-steps .ferm{margin:4px 0 14px}
+#ferm-steps{margin:8px 0 10px -102px;position:relative;z-index:2}
+#ferm-steps .ferm{margin:0}
+#ferm-steps .wt,#ferm-steps .wt + p{display:none}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -766,6 +768,7 @@ body.sheet-open{overflow:hidden}
         </div>
       </div>
       <div class="field"><span class="lbl">Voglio il pane</span><div class="seg" id="seg-endday"></div></div>
+      <div class="field" id="freezer-field"><span class="lbl">Freezer prima di infornare</span><div class="seg" id="seg-freezer"></div><p class="small muted">Facoltativo: qualche minuto in freezer dopo l'appretto rassoda la superficie e il taglio viene più netto.</p></div>
       <div class="field"><label for="in-ovenat">Voglio infornare alle</label><div class="ovenat-row"><input id="in-ovenat" type="time"><button type="button" class="linkish" id="ovenat-auto" hidden>lo decidi tu</button></div><p class="small muted" id="ovenat-info"></p></div>
       <div class="nums">
         <div class="field"><label for="in-temp">Cucina</label><div class="unit" data-u="°C"><input id="in-temp" type="text" data-num min="12" max="34" step="1" inputmode="decimal"></div></div>
@@ -1117,7 +1120,7 @@ const DEFAULT = {
   rows:[{id:"petra-1111", g:700},{id:"cap-integrale", g:300}],
   style:"pagnotta", level:"intermedio", lev:"fresco", temp:22,
   start:"08:00", endDay:0, ftemp:null, malt:"no", maltPct:null,
-  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, example:true, panW:30, panL:40, panN:1
+  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, example:true, panW:30, panL:40, panN:1
 };
 let S = Object.assign({}, DEFAULT, store.get("bdp_state", {}));
 if (!RECIPES[S.style]) S.style = "pagnotta";
@@ -1139,6 +1142,7 @@ function pfConf(){
   const d = PF_DEF[S.pf];
   return {k:S.pf, name: S.pf === "poolish" ? "il poolish" : "la biga", q: clamp(S.pfQ ?? d.q, 10, 60), h: clamp(S.pfH ?? d.h, 4, 48), T: clamp(S.pfT ?? (S.temp || 22), 4, 30), hy: d.hy, ek: d.k};
 }
+const FREEZERS = [[0,"No"],[15,"15 min"],[20,"20 min"],[30,"30 min"]];
 const ENDDAYS = [[0,"Oggi"],[1,"Domani (notte in frigo)"],[2,"Dopodomani (2 notti in frigo)"]];
 const MALTS = [["no","Niente"],["dia","Diastasico in polvere"],["estr","Estratto diastasico (liquido)"],["nodia","Non diastasico o sciroppo"]];
 const MALT_DEF = {dia:0.2, estr:0.5, nodia:1};
@@ -1413,7 +1417,8 @@ function compute(){
   const aut = share >= 0.3 ? 60 : wh >= 0.3 ? 45 : 30;
   const kneadMin = S.mixer === "planetaria" || S.mixer === "spirale" ? 10 : 15;
   const PFc = pfConf();
-  const overheadH = ((doAut ? aut : 0) + (teg ? 15 : 30)) / 60 + (PFc ? PFc.h : 0); /* l'impasto è già dentro la puntata, che parte dal lievito */
+  { const fzf = $("#freezer-field"); if (fzf) fzf.hidden = teg; }
+  const overheadH = ((doAut ? aut : 0) + (teg ? 15 : 30)) / 60 + (PFc ? PFc.h : 0) + (!teg && S.freezer > 0 ? S.freezer/60 : 0); /* l'impasto è già dentro la puntata, che parte dal lievito */
 
   /* programma per ogni lievito (per i numeri sui pulsanti) */
   const plans = {}; LEVS.forEach(([k]) => plans[k] = makePlan(k, A, overheadH));
@@ -1781,6 +1786,10 @@ function compute(){
       steps.push({t, h:`Appretto · ${hm(P.app)}`, p:"L'<b>appretto</b> è la seconda lievitazione, quella del pane già formato. Coperto a temperatura ambiente. È pronto quando, premendo con un dito infarinato, il buco risale lentamente e non del tutto.", g:"appretto", nomark:true});
       t += P.app*60;
     }
+    if (S.freezer > 0){
+      steps.push({t, freezer:true, h:`Freezer · ${S.freezer} min`, p:`Metti il cestino coperto in freezer per ${S.freezer} minuti: la superficie si rassoda, il pane si rovescia senza perdere forma e il taglio viene più netto. La lievitazione qui quasi si ferma.`, g:null});
+      t += S.freezer;
+    }
     { const oi = ovenInfo(false); steps.push({t: t - oi.pre - 5, h:"Accendi il forno", p: oi.fire, g:"cottura"}); }
     { const cb = crustBake(); steps.push({t, h:"Taglio e cottura", p: cb.txt, g:"cottura"}); t += cb.min; }
     steps.push({t, h:"Raffreddamento su griglia", p:"Almeno 1 ora prima di tagliare: la mollica finisce di assestarsi mentre l'umidità esce.", g:null});
@@ -1792,7 +1801,7 @@ function compute(){
   if (!S.marks || typeof S.marks !== "object") S.marks = {};
   if (S.marks.Formatura != null && S.marks["Formatura e cestino"] == null){ S.marks["Formatura e cestino"] = S.marks.Formatura; delete S.marks.Formatura; }
   for (const k in S.marks) if (Date.now() - S.marks[k] > 4*86400000) delete S.marks[k];
-  steps.forEach(s => { if (/^(Puntata|Appretto|In frigo|Fuori dal frigo|Lievitazione dei panetti)/.test(s.h)){ s.period = true; s.nomark = false; } });
+  steps.forEach(s => { if (/^(Puntata|Appretto|In frigo|Fuori dal frigo|Lievitazione dei panetti|Freezer)/.test(s.h)){ s.period = true; s.nomark = false; } });
   const seenK = {};
   steps.forEach(s => { if (s.t < 0 || s.nomark) return; let k = s.h === "Impasto" ? "lievito" : s.h.split(" · ")[0]; if (s.fold) k = "fold"; seenK[k] = (seenK[k]||0) + 1; s.k = seenK[k] > 1 ? k + seenK[k] : k; });
   const markedIdx = steps.map((s,i) => s.k && !s.period && S.marks[s.k] != null ? i : -1).filter(i => i >= 0);
@@ -1910,11 +1919,10 @@ function compute(){
     ${markedIdx.length
       ? `<div class="mk-info">${yS && yS.done ? `Orari ricalcolati da quando hai messo il lievito, alle <b>${hhmm(S.marks.lievito)}</b>.` : "Orari ricalcolati dai passi che hai segnato."} Se un orario è sbagliato, toccalo e correggilo. <button type="button" class="linkish" id="mk-reset">Ricomincia</button></div>`
       : `<div class="mk-info">Quando metti il lievito tocca <b>Ho messo il lievito adesso</b>: da quel momento parte la puntata e ricalcolo tutti gli orari. Puoi segnare anche gli altri passi quando li fai.</div>`}
-    <div id="ferm-steps"></div>
     <ol class="timeline">
       ${steps.map((s,i) => { const c = s.t < 0 ? null : clock("00:00", s.real); return `<li class="tl ${s.cold?"cold":""} ${s.fold?"fold":""} ${s.done?"done":""} ${i===nextIdx?"next":""}">
         <div class="t">${c ? c.s + (c.day ? `<small>${dayW(c.day)}</small>` : "") : "prima"}</div><div class="dot"></div>
-        <div class="b"><h4>${s.h}</h4>${s.p && !s.done?`<p>${s.p}</p>`:""}${markUI(s,i)}${s.foldCtl ? `<div class="fold-ctl"><button type="button" class="chipbtn" id="fold-add">+ Aggiungi una piega</button>${s.foldCtl.n > 1 ? `<button type="button" class="chipbtn" id="fold-del">− Togli l'ultima</button>` : ""}${s.foldCtl.n !== s.foldCtl.nRec ? `<button type="button" class="linkish" id="fold-rec">torna a ${s.foldCtl.nRec}</button>` : ""}</div>` : ""}${s.g && !s.done?`<button class="linkish" data-guide="${s.g}" type="button">Come si fa</button>`:""}</div></li>`; }).join("")}
+        <div class="b"><h4>${s.h}</h4>${s.p && !s.done?`<p>${s.p}</p>`:""}${/cottura/i.test(s.h) && !/Accendi/.test(s.h) ? `<div id="ferm-steps"></div>` : ""}${markUI(s,i)}${s.foldCtl ? `<div class="fold-ctl"><button type="button" class="chipbtn" id="fold-add">+ Aggiungi una piega</button>${s.foldCtl.n > 1 ? `<button type="button" class="chipbtn" id="fold-del">− Togli l'ultima</button>` : ""}${s.foldCtl.n !== s.foldCtl.nRec ? `<button type="button" class="linkish" id="fold-rec">torna a ${s.foldCtl.nRec}</button>` : ""}</div>` : ""}${s.g && !s.done?`<button class="linkish" data-guide="${s.g}" type="button">Come si fa</button>`:""}</div></li>`; }).join("")}
     </ol>
     <div class="new-recipe"><button type="button" class="btn primary" id="new-recipe">Nuova ricetta</button><p class="small muted">Azzera tutto: farine, grammi, dose, orari segnati e pieghe aggiunte. Restano solo temperatura della cucina e del frigo, planetaria, malto e tipo di lievito.</p></div>
   </section>
@@ -2120,7 +2128,8 @@ function renderFerm(steps, P, yS){
   const tY = yS.real, tB = bake.real, cold = steps.find(st => st.cold);
   const c0 = cold ? cold.real : null, c1 = cold ? cold.real + P.fh*60 : null;
   const T = P.T, Tw = whatT ?? T, FT = fridgeT();
-  const rateAt = (t, Tr) => { if (c0 != null && t >= c0 && t < c1){ const h = (t - c0)/60; return h < 3 ? fRate((Tr + FT)/2) : fRate(FT); } return fRate(Tr); };
+  const fzs = steps.find(st => st.freezer), z0 = fzs ? fzs.real : null, z1 = fzs ? fzs.real + S.freezer : null;
+  const rateAt = (t, Tr) => { if (z0 != null && t >= z0 && t < z1) return fRate(6); if (c0 != null && t >= c0 && t < c1){ const h = (t - c0)/60; return h < 3 ? fRate((Tr + FT)/2) : fRate(FT); } return fRate(Tr); };
   const end = tB + Math.max(120, 0.35*(tB - tY));
   const accum = Tr => { const out = [[tY, 0]]; let sum = 0; for (let t = tY; t < end; t += 5){ sum += rateAt(t, Tr)*5/60; out.push([t + 5, sum]); } return out; };
   const A0 = accum(T), AW = Tw === T ? A0 : accum(Tw);
@@ -2139,6 +2148,7 @@ function renderFerm(steps, P, yS){
   const bands = [];
   if (c0 != null){ bands.push([tY, c0, "warm", Tw]); bands.push([c0, Math.min(c1, tB), "cold", FT]); if (c1 < tB) bands.push([c1, tB, "warm", Tw]); }
   else bands.push([tY, tB, "warm", Tw]);
+  if (z0 != null) bands.push([z0, z1, "cold", null, "freezer"]);
   bands.push([tB, end, "after", null]);
   const spanH = (end - tY)/60, stepH = spanH <= 8 ? 2 : spanH <= 16 ? 3 : spanH <= 30 ? 6 : 12;
   const ticks = []; for (let t = Math.ceil(tY/(stepH*60))*stepH*60; t <= end; t += stepH*60) ticks.push(t);
@@ -2152,7 +2162,7 @@ function renderFerm(steps, P, yS){
     <div class="ferm-h"><h4>Sviluppo dell'impasto</h4><span class="small muted">dal lievito al forno</span></div>
     <p class="verdict ${good ? "good" : "warn"}">Inforni alle ${clk(tB)}: ${verdict}.</p>
     <svg viewBox="0 0 340 140" role="img" aria-label="Curva dello sviluppo dell'impasto. Picco alle ${tPeak ? clk(tPeak) : "fuori grafico"}, infornata alle ${clk(tB)}.">
-      ${bands.map(([a,b,k,tt]) => `<rect class="fc-${k}" x="${x(a).toFixed(1)}" y="${Y0 - 4}" width="${Math.max(0, x(b) - x(a)).toFixed(1)}" height="${Y1 - Y0 + 4}"/>${tt != null && x(b) - x(a) > 34 ? `<text class="fc-t" x="${((x(a) + x(b))/2).toFixed(1)}" y="${Y0 + 8}" text-anchor="middle">${k === "cold" ? "frigo " : ""}${fmt(tt)} °C</text>` : ""}`).join("")}
+      ${bands.map(([a,b,k,tt,lb]) => `<rect class="fc-${k}" x="${x(a).toFixed(1)}" y="${Y0 - 4}" width="${Math.max(0, x(b) - x(a)).toFixed(1)}" height="${Y1 - Y0 + 4}"/>${(tt != null || lb) && x(b) - x(a) > 34 ? `<text class="fc-t" x="${((x(a) + x(b))/2).toFixed(1)}" y="${Y0 + 8}" text-anchor="middle">${lb || `${k === "cold" ? "frigo " : ""}${fmt(tt)} °C`}</text>` : ""}`).join("")}
       ${w0 && w1 ? `<rect class="fc-win" x="${x(w0).toFixed(1)}" y="${Y0 - 4}" width="${Math.max(2, x(w1) - x(w0)).toFixed(1)}" height="${Y1 - Y0 + 4}"/>` : ""}
       <path class="fc-area" d="${line} L${x(end).toFixed(1)} ${Y1} L${X0} ${Y1} Z"/><path class="fc-line" d="${line}"/>
       <line class="fc-ax" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/>
@@ -2162,7 +2172,7 @@ function renderFerm(steps, P, yS){
       ${tPeak && tPeak < end ? `<circle class="fc-peak" cx="${x(tPeak).toFixed(1)}" cy="${y(1).toFixed(1)}" r="5"/><text class="fc-tb" x="${x(tPeak).toFixed(1)}" y="${Y0 - 9}" text-anchor="middle">picco</text>` : ""}
       ${showNow ? `<line class="fc-now" x1="${x(nowM).toFixed(1)}" x2="${x(nowM).toFixed(1)}" y1="${Y0 - 4}" y2="${Y1}"/><circle class="fc-nowd" cx="${x(nowM).toFixed(1)}" cy="${y(yOf(mNow)).toFixed(1)}" r="4"/>` : ""}
     </svg>
-    <div class="c-leg"><span><i class="warm"></i>cucina</span>${c0 != null ? `<span><i class="cold"></i>frigo</span>` : ""}<span><i class="win"></i>momento giusto</span>${showNow ? `<span><i class="now"></i>adesso</span>` : ""}</div>
+    <div class="c-leg"><span><i class="warm"></i>cucina</span>${c0 != null ? `<span><i class="cold"></i>frigo</span>` : ""}${z0 != null ? `<span><i class="cold"></i>freezer</span>` : ""}<span><i class="win"></i>momento giusto</span>${showNow ? `<span><i class="now"></i>adesso</span>` : ""}</div>
     ${w0 && w1 ? `<p class="small">Il momento giusto per infornare va dalle <b>${clk(w0)}</b> alle <b>${clk(w1)}</b>.${showNow ? ` Adesso l'impasto è ${mNow > 1.08 ? "oltre il picco" : yOf(mNow) < 0.05 ? "appena partito" : `a circa il ${Math.round(Math.min(1, yOf(mNow))*100)}% del suo sviluppo`}.` : ""}</p>` : ""}
     <div class="wt"><span>E se la cucina fosse a…</span><button type="button" data-wt="-1" aria-label="Un grado in meno">−</button><b class="num">${fmt(Tw)} °C</b><button type="button" data-wt="1" aria-label="Un grado in più">+</button></div>
     ${Tw !== T ? `<p class="small">Con ${fmt(Tw)} °C invece di ${fmt(T)} °C il picco ${diff == null ? "arriva dopo la fine del grafico" : diff === 0 ? "resta all'ora del forno" : `arriva alle ${clk(tPeak)}, ${hm(Math.abs(diff)/60)} ${diff < 0 ? "prima" : "dopo"}`}. È solo una prova: se la tua cucina è davvero a ${fmt(Tw)} °C scrivilo sopra in Cucina, e ricalcolo dose e orari.</p>` : `<p class="small muted">Prova a cambiare la temperatura per vedere come si sposta il picco: il calcolo resta quello di sopra.</p>`}
@@ -2633,6 +2643,7 @@ function init(){
   segButtons($("#seg-level"), LEVELS, "level");
   renderEq();
   segButtons($("#seg-endday"), ENDDAYS, "endDay");
+  segButtons($("#seg-freezer"), FREEZERS, "freezer");
   segButtons($("#seg-pf"), PFS, "pf", () => { S.pfQ = S.pfH = S.pfT = null; ["#in-pfq","#in-pfh","#in-pft"].forEach(id => $(id).value = ""); });
   [["#in-pfq","pfQ"],["#in-pfh","pfH"],["#in-pft","pfT"]].forEach(([id,k]) => { const el = $(id); el.value = showIn(S[k]);
     el.addEventListener("input", () => { const v = numIn(el.value); S[k] = isNaN(v) ? null : v; markEdited(); compute(); }); });
