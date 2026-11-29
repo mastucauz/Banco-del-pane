@@ -743,7 +743,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 49</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 50</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1379,10 +1379,9 @@ function adaptToDose(P, pct, overheadH){
   /* frigo: la differenza la sposto sul tempo fuori frigo (o sulla puntata) */
   let diff = need - P.eq, bulk = P.bulk, post = P.post || 0, fh = P.fh;
   if (diff > 0){
-    /* meno lievito: per il pane il tempo in più lo metto nella puntata, così si inforna sempre dal frigo (taglio netto, più spinta in forno).
-       Solo se il pane è già in frigo (impasto già iniziato) o è una teglia resta un tempo fuori frigo prima di infornare */
-    const begun = S.marks && S.marks.lievito != null;
-    if (RECIPES[S.style].kind !== "teglia" && !begun) bulk += diff / f; else post += diff / f;
+    /* meno lievito: per il pane il tempo in più va sempre nella puntata, così si inforna dal frigo (taglio netto, più spinta in forno).
+       Se il pane è già nel cestino, gli orari seguono i passi che hai spuntato. Solo le teglie hanno un tempo fuori frigo prima di stendere */
+    if (RECIPES[S.style].kind !== "teglia") bulk += diff / f; else post += diff / f;
   }
   else {
     const cut = -diff / f;
