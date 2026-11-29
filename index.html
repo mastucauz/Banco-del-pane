@@ -741,7 +741,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 44</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 45</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -794,6 +794,7 @@ body.sheet-open{overflow:hidden}
         </div>
       </div>
       <div class="field"><span class="lbl">Voglio il pane</span><div class="seg" id="seg-endday"></div></div>
+      <div class="field" id="coldtoday-field"><span class="lbl">Frigo in giornata</span><div class="seg" id="seg-coldtoday"></div><p class="small muted">Facoltativo: dopo la puntata formi il pane e lo lasci qualche ora in frigo, poi inforni la sera direttamente dal frigo. Più aroma, e il pane freddo si taglia meglio.</p></div>
       <div class="field" id="freezer-field"><span class="lbl">Freezer prima di infornare</span><div class="seg" id="seg-freezer"></div><p class="small muted">Facoltativo: qualche minuto in freezer dopo l'appretto rassoda la superficie e il taglio viene più netto.</p></div>
       <div class="field"><label for="in-ovenat">Voglio infornare alle</label><div class="ovenat-row"><input id="in-ovenat" type="time"><button type="button" class="linkish" id="ovenat-auto" hidden>lo decidi tu</button></div><p class="small muted" id="ovenat-info"></p></div>
       <div class="nums">
@@ -1146,7 +1147,7 @@ const DEFAULT = {
   rows:[{id:"petra-1111", g:700},{id:"cap-integrale", g:300}],
   style:"pagnotta", level:"intermedio", lev:"fresco", temp:22,
   start:"08:00", endDay:0, ftemp:null, malt:"no", maltPct:null,
-  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, example:true, panW:30, panL:40, panN:1
+  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, example:true, panW:30, panL:40, panN:1
 };
 let S = Object.assign({}, DEFAULT, store.get("bdp_state", {}));
 if (!RECIPES[S.style]) S.style = "pagnotta";
@@ -1169,6 +1170,9 @@ function pfConf(){
   return {k:S.pf, name: S.pf === "poolish" ? "il poolish" : "la biga", q: clamp(S.pfQ ?? d.q, 10, 60), h: clamp(S.pfH ?? d.h, 4, 48), T: clamp(S.pfT ?? (S.temp || 22), 4, 30), hy: d.hy, ek: d.k};
 }
 const FREEZERS = [[0,"No"],[15,"15 min"],[20,"20 min"],[30,"30 min"]];
+/* "Oggi" con qualche ora di frigo: puntata in cucina, formi, appretto in frigo, inforni la sera direttamente dal frigo */
+const COLDTODAY = [[0,"No"],[4,"4 h"],[6,"6 h"],[8,"8 h"]];
+const coldToday = () => S.endDay === 0 && S.coldToday > 0 ? S.coldToday : 0;
 const ENDDAYS = [[0,"Oggi"],[1,"Domani (notte in frigo)"],[2,"Dopodomani (2 notti in frigo)"]];
 const MALTS = [["no","Niente"],["dia","Diastasico in polvere"],["estr","Estratto diastasico (liquido)"],["nodia","Non diastasico o sciroppo"]];
 const MALT_DEF = {dia:0.2, estr:0.5, nodia:1};
@@ -1304,7 +1308,7 @@ function makePlan(lev, A, overheadH){
     res.bulk = use * (teg ? 0.6 : 0.65); res.app = use - res.bulk;
     res.total = overheadH + use;
   };
-  if (S.endDay === 0){
+  if (S.endDay === 0 && !coldToday()){
     const want = S.ovenAt;
     if (want != null){
       const lo = minEq/f, hi = Math.max(lo, Math.min(tol/f, 14));
@@ -1324,18 +1328,24 @@ function makePlan(lev, A, overheadH){
     if (endClock >= 23) res.why = "Iniziando adesso inforneresti a notte fonda: valuta \"Domani\", con la notte in frigo.";
     return finish();
   }
-  /* domani / dopodomani: puntata breve, poi frigo, infornata a un'ora comoda */
-  const target = S.endDay*1440 + (S.ovenAt ?? (teg ? 19*60 : 10*60));
+  /* domani / dopodomani: puntata breve, poi frigo, infornata a un'ora comoda. Oggi con frigo: stessa cosa, ma poche ore e infornata la sera */
+  const ct = coldToday();
+  /* col lievito madre in giornata non scendo sotto circa 7 ore equivalenti in tutto, così la madre resta intorno al 25% */
+  const minRb = (ct && starter ? Math.max(4, 7.2 - fridgeEq(ct)) : starter ? 4 : 2.5) / f, post0 = teg ? R.post : 0;
+  const target = S.endDay*1440 + (S.ovenAt ?? (ct ? Math.max(19*60, now + (overheadH + minRb + ct + post0)*60) : teg ? 19*60 : 10*60));
   res.target = target;
-  const rb = (starter ? 4 : 2.5) / f;
+  /* con il frigo in giornata la puntata è piena (come senza frigo) se c'è tempo prima dell'ora di infornare;
+     se il tempo è meno, la accorcio (fino alla puntata breve) e la dose di lievito sale di conseguenza */
+  const rbFull = Math.max(starter ? 4 : 2.5, recEq - fridgeEq(ct)) / f;
+  const rb = ct ? clamp((target - now)/60 - overheadH - ct - post0, minRb, rbFull) : minRb;
   const post = teg ? R.post : 0;
   const room = tol - rb*f - post*f;
   const maxFh = room <= 0 ? 0 : clamp(fridgeHoursFor(room), 0, 72);
-  const wantFh = S.endDay === 1 ? 14 : 38;
-  if (maxFh < 8){
+  const wantFh = ct || (S.endDay === 1 ? 14 : 38);
+  if (maxFh < (ct ? Math.min(ct, 4) : 8)){
     roomPlan(target - (overheadH + Math.max(recEq/f, minEq/f))*60);
     res.startMin = Math.max(now, target - res.total*60);
-    res.why = `Questa miscela (W ≈ ${fmt(A.W)}) non regge una notte in frigo: ti preparo il pane in giornata, ${S.endDay===1?"domani":"dopodomani"}.`;
+    res.why = ct ? `Questa miscela (W ≈ ${fmt(A.W)}) non regge ${ct} ore di frigo oltre alla puntata: ti preparo il pane tutto a temperatura ambiente.` : `Questa miscela (W ≈ ${fmt(A.W)}) non regge una notte in frigo: ti preparo il pane in giornata, ${S.endDay===1?"domani":"dopodomani"}.`;
     return finish();
   }
   let fh = Math.min(wantFh, maxFh);
@@ -1346,6 +1356,7 @@ function makePlan(lev, A, overheadH){
   }
   Object.assign(res, {mode:"fridge", bulk: rb, fh, post, app: post, eq: rb*f + fridgeEq(fh) + post*f, startMin, total: overheadH + rb + fh + post});
   if (res.late) res.why = `Per infornare alle ${at(target).split(" ")[0]} avresti dovuto iniziare prima: se inizi adesso inforni più tardi (vedi sopra). Non accorcio il frigo, perché con meno ore di frigo servirebbe più lievito.`;
+  else if (ct && fh < ct - 0.2) res.why = `La farina regge circa ${hm(maxFh)} di frigo oltre alla puntata, non ${ct} ore: accorcio il frigo.`;
   else if (S.endDay === 2 && fh < 30) res.why = `La farina regge circa ${hm(maxFh)} di frigo, non due notti intere: inizi ${startMin >= 1440 ? "domani" : "più tardi"} e la qualità resta la stessa.`;
   return finish();
 }
@@ -1452,7 +1463,8 @@ function compute(){
   $("#seg-lev").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.lev = b.dataset.v; markEdited(); compute(); };
   let P = plans[S.lev];
   const yeastLev = ["fresco","secco","essic"].includes(S.lev);
-  $("#own-field").hidden = !yeastLev; $("#fridge-field").hidden = S.endDay === 0;
+  $("#own-field").hidden = !yeastLev; $("#fridge-field").hidden = S.endDay === 0 && !coldToday();
+  { const ctf = $("#coldtoday-field"); if (ctf) ctf.hidden = S.endDay !== 0; }
   const autoG = yeastLev ? levDose(S.lev, P, A.F) : 0;
   $("#in-own").placeholder = yeastLev ? fmt(autoG,1) : "";
   if (yeastLev && S.myDose > 0){
@@ -1958,7 +1970,7 @@ function compute(){
     <div class="g-body">
       <p><b>Dati delle farine.</b> Proteine e W vengono dalle schede dei mulini, dalle etichette o dai loro distributori (vedi la scheda di ogni farina). Dove manca il W lo stimo dalle proteine.</p>
       <p><b>Acqua.</b> Nessun ente pubblica una tabella "W → acqua per il pane di casa": l'assorbimento al farinografo misura un impasto standard. Per il pane uso una regola pratica (più forza e più crusca = più acqua; semola e segale bevono di più, farro e grani antichi meno). Per focacce e pizze parto dall'idratazione della ricetta citata e la correggo in base alla tua miscela.</p>
-      <p><b>Programma.</b> <b>Oggi</b>: tutto a temperatura ambiente, con il tempo consigliato per il tuo lievito e la tua cucina. <b>Domani</b>: puntata breve (2,5 h equivalenti a 24 °C col birra, 4 col madre), circa 14 ore in frigo e infornata alle 10 (alle 19 per focacce e pizze). <b>Dopodomani</b>: come domani ma fino a circa 38 ore di frigo, se la farina le regge. In frigo uso la temperatura che metti tu (misurala con un termometro in un bicchiere d'acqua lasciato una notte in frigo): le prime 3 ore l'impasto si sta ancora raffreddando e conto la media tra cucina e frigo, poi la temperatura del frigo, sempre con lo stesso 9% per grado. È una mia approssimazione.</p>
+      <p><b>Programma.</b> <b>Oggi</b>: tutto a temperatura ambiente, con il tempo consigliato per il tuo lievito e la tua cucina. <b>Domani</b>: puntata breve (2,5 h equivalenti a 24 °C col birra, 4 col madre), circa 14 ore in frigo e infornata alle 10 (alle 19 per focacce e pizze). <b>Dopodomani</b>: come domani ma fino a circa 38 ore di frigo, se la farina le regge. <b>Oggi con frigo</b>: puntata in cucina (piena se c'è tempo, più corta e con più lievito se vuoi infornare presto), formi, poi 4–8 ore di appretto in frigo e inforni la sera (dalle 19) direttamente dal frigo. In frigo uso la temperatura che metti tu (misurala con un termometro in un bicchiere d'acqua lasciato una notte in frigo): le prime 3 ore l'impasto si sta ancora raffreddando e conto la media tra cucina e frigo, poi la temperatura del frigo, sempre con lo stesso 9% per grado. È una mia approssimazione.</p>
       <p><b>Quanto è affidabile la dose.</b> Nessun ente certifica la dose di lievito per un dato tempo: ci sono tabelle di manuali e di panificatori, e per la notte in frigo danno numeri anche 2–3 volte diversi tra loro. Per questo la prova che conta è l'impasto: il volume indicato a fine puntata e il dito infarinato all'appretto. Se usi una tua dose che sai che funziona, scrivila in "Uso già una mia dose": tengo i tuoi grammi e ricalcolo le ore, così dose e tempi restano coerenti.</p>
       <p><b>Lievito.</b> Il tempo si accorcia di circa il 9% per ogni grado in più. Il modello è tarato sulla tabella dei lieviti per poolish del manuale Zanichelli (15 g/kg per 4–5 h, 3 g/kg per 10–12 h). Secco istantaneo = 35% del fresco, secco attivo = 50% (American Society of Baking). Il lievito madre parte dal 20% per circa 8 ore (Giorilli e Bonci su Dissapore).</p>
       <p><b>Frigo: confronto con le fonti.</b> Harold McGee: in frigo il lievito impiega circa 10 volte di più che a temperatura ambiente calda; il mio modello dà un rapporto simile (a 4 °C circa 1/6 di un'ora a 24 °C, circa 1/8 rispetto a 27 °C). Dan DiMuzio (<i>Bread Baking</i>, riportato su The Fresh Loaf) scende dallo 0,7% allo 0,2–0,4% di lievito istantaneo quando l'appretto si fa in frigo; King Arthur consiglia circa 1 cucchiaino di istantaneo al posto di una bustina (2¼) per una lievitazione lunga o notturna. Mike Avery (Sourdough Home), panificatore professionista, invece usa dosi anche più alte per l'appretto in frigo a 3–4 °C. Fonti italiane: la pizza in teglia di Gabriele Bonci (riportata da un blog di Giallozafferano) usa 3 g di fresco su 500 g, cioè 6 g/kg, con circa 1 ora e mezza fuori e 24 ore di frigo; Lievitomania indica 1,5–5 g/kg per 24 ore in frigo a 4–7 °C e 0,5–1 g/kg per 24 ore a 18–20 °C. Di Piergiorgio Giorilli ho trovato pubblicata la biga (lievito fresco 1% sulla farina della biga, idratazione 44–45%, circa 18 ore a 18 °C), ma nessuna dose per il pane in frigo. Le fonti non sono d'accordo tra loro: le mie dosi per una notte in frigo (circa 0,6% di fresco, cioè 0,2% di istantaneo) stanno nella fascia di DiMuzio, la più prudente. Rispetto a un impasto diretto classico in giornata (2–3 ore, circa 2% di fresco) sono circa un terzo; rispetto al mio "oggi", che è già una lievitazione lenta di 6–7 ore, la differenza è più piccola.</p>
@@ -2732,6 +2744,7 @@ function init(){
   segButtons($("#seg-level"), LEVELS, "level");
   renderEq();
   segButtons($("#seg-endday"), ENDDAYS, "endDay");
+  segButtons($("#seg-coldtoday"), COLDTODAY, "coldToday");
   segButtons($("#seg-freezer"), FREEZERS, "freezer");
   segButtons($("#seg-pf"), PFS, "pf", () => { S.pfQ = S.pfH = S.pfT = null; ["#in-pfq","#in-pfh","#in-pft"].forEach(id => $(id).value = ""); });
   [["#in-pfq","pfQ"],["#in-pfh","pfH"],["#in-pft","pfT"]].forEach(([id,k]) => { const el = $(id); el.value = showIn(S[k]);
