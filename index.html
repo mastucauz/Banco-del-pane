@@ -743,7 +743,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 46</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 47</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1753,7 +1753,7 @@ function compute(){
         : `Sbriciola ${fmt(PF.y,2)} g di ${ln} in ${fmt(PF.f)} g di farina (presa dalle tue farine, in proporzione), aggiungi ${fmt(PF.w)} g di acqua fresca e mescola appena: devono restare grumi slegati, non un impasto. Copri e tieni a ${PF.T} °C per ${hm(PF.h)}. È pronta quando è gonfia e profuma di yogurt; se è raddoppiata o sa di alcol è andata oltre.`});
     t += PF.h*60;
   }
-  if (doAut){ steps.push({t, h:`Autolisi (${aut} min)`, p:`Mescola le farine con ${fmt(water - hold)} g di acqua a ${wT} °C${hold?`, tieni da parte ${hold} g`:""}. Copri e lascia riposare senza sale e senza lievito.`, g:"autolisi"}); t += aut; }
+  if (doAut){ steps.push({t, aut:true, h:`Autolisi (${aut} min)`, p:`Mescola le farine con ${fmt(water - hold)} g di acqua a ${wT} °C${hold?`, tieni da parte ${hold} g`:""}. Copri e lascia riposare senza sale e senza lievito.`, g:"autolisi"}); t += aut; }
   steps.push({t, h:"Impasto", p:`${doAut?"Aggiungi":"Mescola farine, acqua a "+wT+" °C e"} ${levName}${extraTxt.find(x=>/malto|zucchero/.test(x)) ? " e "+extraTxt.filter(x=>/malto|zucchero/.test(x)).join(", ") : ""}. Lavora ${kneadMin} min, poi il sale (${fmt(salt,1)} g)${hold?" e a filo l'acqua tenuta da parte":""}${extraTxt.find(x=>/olio/.test(x)) ? ", per ultimo l'olio a filo ("+extraTxt.filter(x=>/olio/.test(x)).join(", ")+")" : ""}. ${S.mixer==="planetaria"?"Gancio a velocità bassa, poi media fino a incordatura.":S.mixer==="spirale"?"Spirale: prima velocità 4–5 min finché la farina ha assorbito l'acqua, poi il sale e seconda velocità fino a incordatura (di solito 5–7 min). A fine impasto misura la temperatura: l'obiettivo è 24–26 °C.":S.style==="teglia"||S.style==="lingue"?"Con un cucchiaio o a mano: basta che sia omogeneo, la forza arriva con le pieghe.":"Slap & fold o in ciotola fino a pasta liscia."}`, g: (S.mixer==="planetaria"||S.mixer==="spirale") ? "impasto" : "slap"});
   if (PF) steps[steps.length - 1].p = `Unisci ${PF.name} matur${PF.k === "poolish" ? "o" : "a"}. ` + steps[steps.length - 1].p;
   const yeastT = t;
@@ -1847,7 +1847,7 @@ function compute(){
   for (const k in S.marks) if (Date.now() - S.marks[k] > 4*86400000) delete S.marks[k];
   steps.forEach(s => { if (/^(Puntata|Appretto|In frigo|Fuori dal frigo|Lievitazione dei panetti|Freezer)/.test(s.h)){ s.period = true; s.nomark = false; } });
   const seenK = {};
-  steps.forEach(s => { if (s.t < 0 || s.nomark) return; let k = s.h === "Impasto" ? "lievito" : s.h.split(" · ")[0]; if (s.fold) k = "fold"; seenK[k] = (seenK[k]||0) + 1; s.k = seenK[k] > 1 ? k + seenK[k] : k; });
+  steps.forEach(s => { if (s.t < 0 || s.nomark) return; let k = s.h === "Impasto" ? "lievito" : s.aut ? "autolisi" : s.h.split(" · ")[0]; if (s.fold) k = "fold"; seenK[k] = (seenK[k]||0) + 1; s.k = seenK[k] > 1 ? k + seenK[k] : k; });
   const markedIdx = steps.map((s,i) => s.k && !s.period && S.marks[s.k] != null ? i : -1).filter(i => i >= 0);
   steps.forEach((s,i) => {
     if (s.t < 0) return;
@@ -1857,7 +1857,7 @@ function compute(){
     s.done = S.marks[s.k] != null;
   });
   const lastMarked = markedIdx.length ? markedIdx[markedIdx.length-1] : -1;
-  const nextIdx = steps.findIndex((s,i) => i > lastMarked && s.t >= 0 && !s.done && !s.nomark && !s.period && (lastMarked >= 0 || s.k === "lievito" || s.pf));
+  const nextIdx = steps.findIndex((s,i) => i > lastMarked && s.t >= 0 && !s.done && !s.nomark && !s.period && (lastMarked >= 0 || s.k === "lievito" || s.pf || s.aut));
   const yS = steps.find(s => s.k === "lievito");
   const hhmm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0"); };
   if (markedIdx.length){
@@ -1900,9 +1900,9 @@ function compute(){
       if (s.done) return `<div class="mk done"><span>✓ Finita alle</span><input type="time" class="mk-time" data-k="${s.k}" value="${hhmm(S.marks[s.k])}" aria-label="Correggi l'orario"><button type="button" class="linkish mk-undo" data-k="${s.k}">annulla</button></div>`;
       return yS && yS.done ? `<div class="mk"><button type="button" class="mk-btn mk-period" data-k="${s.k}">Finita adesso</button></div>` : "";
     }
-    if (s.done) return `<div class="mk done"><span>✓ ${s.k === "lievito" ? "Lievito messo" : s.k === "Formatura e cestino" ? "Nel cestino" : s.k === "Accendi il forno" ? "Forno acceso" : /cottura/i.test(s.k) ? "Infornato" : "Fatto"} alle</span><input type="time" class="mk-time" data-k="${s.k}" value="${hhmm(S.marks[s.k])}" aria-label="Correggi l'orario"><button type="button" class="linkish mk-undo" data-k="${s.k}">annulla</button></div>`;
-    const lbl = s.k === "lievito" ? "Ho messo il lievito adesso" : s.k === "Formatura e cestino" ? "Pane nel cestino adesso" : s.k === "Accendi il forno" ? "Forno acceso adesso" : /cottura/i.test(s.k) ? "Infornato adesso" : "Fatto adesso";
-    if (i === nextIdx || (s.k === "lievito" && !(yS && yS.done))) return `<div class="mk"><button type="button" class="mk-btn" data-k="${s.k}">${lbl}</button></div>`;
+    if (s.done) return `<div class="mk done"><span>✓ ${s.k === "autolisi" ? "Autolisi iniziata" : s.k === "lievito" ? "Lievito messo" : s.k === "Formatura e cestino" ? "Nel cestino" : s.k === "Accendi il forno" ? "Forno acceso" : /cottura/i.test(s.k) ? "Infornato" : "Fatto"} alle</span><input type="time" class="mk-time" data-k="${s.k}" value="${hhmm(S.marks[s.k])}" aria-label="Correggi l'orario"><button type="button" class="linkish mk-undo" data-k="${s.k}">annulla</button></div>`;
+    const lbl = s.k === "autolisi" ? "Autolisi iniziata adesso" : s.k === "lievito" ? "Ho messo il lievito adesso" : s.k === "Formatura e cestino" ? "Pane nel cestino adesso" : s.k === "Accendi il forno" ? "Forno acceso adesso" : /cottura/i.test(s.k) ? "Infornato adesso" : "Fatto adesso";
+    if (i === nextIdx || ((s.k === "lievito" || s.k === "autolisi") && !(yS && yS.done))) return `<div class="mk"><button type="button" class="mk-btn" data-k="${s.k}">${lbl}</button></div>`;
     if (lastMarked >= 0) return `<div class="mk"><button type="button" class="linkish mk-small" data-k="${s.k}">${lbl}</button></div>`;
     return "";
   };
