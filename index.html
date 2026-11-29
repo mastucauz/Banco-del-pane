@@ -741,7 +741,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 42</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 43</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1984,7 +1984,7 @@ function compute(){
     /* azzera la ricetta: farine, dose, orari, pieghe. Restano solo le cose della tua cucina (temperature, planetaria, malto, livello, lievito) */
     const keep = {temp:S.temp, fridgeT:S.fridgeT, mixer:S.mixer, malt:S.malt, level:S.level, lev:S.lev, oven:S.oven, crust:S.crust, fric:S.fric};
     Object.assign(S, JSON.parse(JSON.stringify(DEFAULT)), keep, {rows:[{id:(S.rows[0]||DEFAULT.rows[0]).id, g:0}], example:false, marks:{}, chk:{}, foldAdj:0, myDose:null, hOver:null, maltPct:null, ftemp:null, pane:"impasto"});
-    save(); scrollTo(0, 0); location.hash = "impasto"; location.reload(); };
+    save(); freshStart("new"); };
   const mr = $("#mk-reset"); if (mr) mr.onclick = () => keepY(() => { S.marks = {}; S.foldAdj = 0; });
   const fa = $("#fold-add"); if (fa) fa.onclick = () => keepY(() => { S.foldAdj = (S.foldAdj || 0) + 1; });
   const fd = $("#fold-del"); if (fd) fd.onclick = () => keepY(() => { S.foldAdj = (S.foldAdj || 0) - 1; });
@@ -2463,7 +2463,14 @@ function applyRecipe(o, cust){
   const keep = {fric: S.fric};
   Object.assign(S, JSON.parse(JSON.stringify(DEFAULT)), o, keep, {example:false, marks:{}, chk:{}, pane:"impasto"});
   S.rows = (S.rows || []).filter(r => flourById(r.id)); if (!S.rows.length) S.rows = DEFAULT.rows.map(r => ({...r}));
-  save(); try { history.replaceState(null, "", "#impasto"); } catch(_) { location.hash = "impasto"; } location.reload();
+  save(); freshStart();
+}
+/* ricarica e riparti dal passo 1 (Impasto, in cima alle farine): su iPhone il ricaricamento rimetteva lo scorrimento di prima */
+function freshStart(why){
+  try{ sessionStorage.setItem("bdp_top", why || "1"); }catch(_){}
+  try{ history.scrollRestoration = "manual"; }catch(_){}
+  try{ history.replaceState(null, "", "#impasto"); }catch(_){ location.hash = "impasto"; }
+  scrollTo(0, 0); location.reload();
 }
 function renderSaved(){
   const sec = $("#home-saved-sec"), box = $("#home-saved"); if (!sec || !box) return;
@@ -2732,6 +2739,8 @@ function init(){
   renderDiaryForm();
   checkShared();
   go(location.hash.slice(1) || "home", true);
+  let top = false; try{ top = sessionStorage.getItem("bdp_top"); sessionStorage.removeItem("bdp_top"); }catch(_){}
+  if (top){ setPane("impasto"); const up = () => scrollTo(0, 0); up(); requestAnimationFrame(up); setTimeout(up, 150); setTimeout(up, 500); if (top === "new") toast("Nuova ricetta: parti dalle farine"); }
 }
 
 /* tocchi un campo numerico o di testo: il valore è già selezionato, scrivi sopra senza cancellare */
