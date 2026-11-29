@@ -693,6 +693,8 @@ body.sheet-open{overflow:hidden}
 #ph-view .ph-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);display:grid;place-items:center}
 #ph-view .ph-x svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}
 @media print{ .dy-phw{display:none} }
+.need-flour{display:grid;gap:10px;justify-items:start}
+.need-flour p{margin:0}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -741,7 +743,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 45</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 46</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1430,7 +1432,11 @@ function compute(){
   $("#flour-total").textContent = A ? fmt(A.F) + " g" : "0 g";
   renderMix(A); renderEq();
   const out = $("#out");
-  if (!A){ out.innerHTML = '<div class="empty">Inserisci almeno una farina con i grammi per vedere la ricetta.</div>'; $("#plan-box").innerHTML = ""; return; }
+  if (!A){ out.innerHTML = '<div class="empty">Inserisci almeno una farina con i grammi per vedere la ricetta.</div>'; $("#plan-box").innerHTML = "";
+    /* ricetta vuota (per esempio dopo "Nuova ricetta"): nelle schede Lievitazione e Riepilogo spiego perché non ci sono passi e tasti */
+    const msg = '<div class="empty need-flour"><p>Prima metti le farine con i grammi nel passo 1. Poi qui trovi gli orari, il grafico e i tasti "Fatto adesso" per spuntare i passi.</p><button type="button" class="btn primary" data-pane-go="impasto">Vai alle farine</button></div>';
+    ["#sum-box", "#ferm-box"].forEach(id => { const el = $(id); if (el) el.innerHTML = msg; });
+    window._day = null; renderHome(); return; }
   const R = RECIPES[S.style], teg = R.kind === "teglia";
 
   /* acqua */
