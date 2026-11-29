@@ -695,6 +695,13 @@ body.sheet-open{overflow:hidden}
 @media print{ .dy-phw{display:none} }
 .need-flour{display:grid;gap:10px;justify-items:start}
 .need-flour p{margin:0}
+.late-note{margin:4px 0 6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#D9822B 18%,transparent);font-weight:600}
+.fwin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.fwin div{background:var(--sunken);border-radius:10px;padding:6px 8px;display:grid}
+.fwin div.pk{background:color-mix(in srgb,#2E9E5B 18%,var(--sunken))}
+.fwin span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fwin b{font-size:1.05rem}
+.fwin small{font-size:.75rem;color:var(--muted)}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -743,7 +750,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 50</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 51</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1873,8 +1880,22 @@ function compute(){
     let a = -1; for (const j of markedIdx) if (j <= i && (s.bulk || !steps[j].bulk)) a = j;
     if (a < 0 && markedIdx.length) a = markedIdx[0];
     s.real = a < 0 ? s.t : (S.marks[steps[a].k] - M0)/60000 + (s.t - steps[a].t);
+    /* stesso conto ma solo con i passi della lievitazione (non forno e infornata): serve per il picco, che non deve seguire il forno */
+    let af = -1; for (const j of markedIdx) if (j <= i && !/Accendi il forno|cottura/i.test(steps[j].h) && (s.bulk || !steps[j].bulk)) af = j;
+    s.realF = af < 0 ? (a < 0 ? s.t : s.real) : (S.marks[steps[af].k] - M0)/60000 + (s.t - steps[af].t);
     s.done = S.marks[s.k] != null;
   });
+  /* pane in corso: forno e infornata non restano mai nel passato. Se l'ora è passata e non l'hai segnata, la sposto ad adesso
+     (e con lei i passi dopo), così vedi sempre cosa fare da qui in avanti. Il picco resta quello calcolato (real0) */
+  const nowM = (Date.now() - M0) / 60000;
+  if (markedIdx.length){
+    const ov = steps.find(x => x.h === "Accendi il forno"), bk = steps.find(x => /cottura/i.test(x.h) && !/Accendi/.test(x.h));
+    const shiftFrom = (from, d) => steps.forEach(x => { if (x.t >= 0 && x.t >= from.t && !x.done){ if (x.real0 == null) x.real0 = x.real; x.real += d; } });
+    if (ov && bk && !bk.done){
+      if (!ov.done && ov.real < nowM - 5){ shiftFrom(ov, nowM - ov.real); ov.late = true; bk.late = true; }
+      else if (ov.done && bk.real < nowM - 5){ shiftFrom(bk, nowM - bk.real); bk.late = true; }
+    }
+  }
   const lastMarked = markedIdx.length ? markedIdx[markedIdx.length-1] : -1;
   const nextIdx = steps.findIndex((s,i) => i > lastMarked && s.t >= 0 && !s.done && !s.nomark && !s.period && (lastMarked >= 0 || s.k === "lievito" || s.pf || s.aut));
   const yS = steps.find(s => s.k === "lievito");
@@ -1913,11 +1934,18 @@ function compute(){
     extras.forEach((x,i) => ing.push({k:"x" + i, n:x[0], s:"", g:fmt(x[1]) + " g"}));
     renderSummary({R, teg, A, H, total, ing, steps}); }
   { const bk = steps.find(st => /cottura/i.test(st.h) && !/Accendi/.test(st.h)); window._bakeOff = bk ? bk.t - endMin : 0; }
+  const fridgeWin = s => { const v = window._fermV; if (!v || v.w0 == null || v.w1 == null) return "";
+    const hh = t => hm(Math.max(0, (t - s.real)/60));
+    return `<div class="fwin"><div><span>Minimo</span><b>${clock("00:00", v.w0).s}</b><small>${hh(v.w0)} di frigo</small></div><div class="pk"><span>Picco</span><b>${clock("00:00", v.tPeak).s}</b><small>${hh(v.tPeak)}</small></div><div><span>Massimo</span><b>${clock("00:00", v.w1).s}</b><small>${hh(v.w1)}</small></div></div><p class="small muted">Inforna direttamente dal frigo in questa fascia, meglio verso il picco. Accendi il forno 50 minuti prima.</p>`; };
   const markUI = (s, i) => {
     if (s.t < 0 || s.nomark) return "";
     if (s.period){
       if (s.done) return `<div class="mk done"><span>✓ Finita alle</span><input type="time" class="mk-time" data-k="${s.k}" value="${hhmm(S.marks[s.k])}" aria-label="Correggi l'orario"><button type="button" class="linkish mk-undo" data-k="${s.k}">annulla</button></div>`;
-      return yS && yS.done ? `<div class="mk"><button type="button" class="mk-btn mk-period" data-k="${s.k}">Finita adesso</button></div>` : "";
+      if (!(yS && yS.done)) return "";
+      /* fine prevista della fase: il primo passo dopo che non sia una piega o l'accensione del forno */
+      const nx = steps.find((x, j) => j > i && x.t > s.t && !x.fold && x.h !== "Accendi il forno");
+      const early = nx && nowM < s.real + 0.5*(nx.real - s.real) ? clock("00:00", nx.real).s : "";
+      return `<div class="mk"><button type="button" class="mk-btn mk-period" data-k="${s.k}"${early ? ` data-early="${early}"` : ""}>Finita adesso</button></div>`;
     }
     if (s.done) return `<div class="mk done"><span>✓ ${s.k === "autolisi" ? "Autolisi iniziata" : s.k === "lievito" ? "Lievito messo" : s.k === "Formatura e cestino" ? "Nel cestino" : s.k === "Accendi il forno" ? "Forno acceso" : /cottura/i.test(s.k) ? "Infornato" : "Fatto"} alle</span><input type="time" class="mk-time" data-k="${s.k}" value="${hhmm(S.marks[s.k])}" aria-label="Correggi l'orario"><button type="button" class="linkish mk-undo" data-k="${s.k}">annulla</button></div>`;
     const lbl = s.k === "autolisi" ? "Autolisi iniziata adesso" : s.k === "lievito" ? "Ho messo il lievito adesso" : s.k === "Formatura e cestino" ? "Pane nel cestino adesso" : s.k === "Accendi il forno" ? "Forno acceso adesso" : /cottura/i.test(s.k) ? "Infornato adesso" : "Fatto adesso";
@@ -1985,7 +2013,7 @@ function compute(){
     <ol class="timeline">
       ${steps.map((s,i) => { const c = s.t < 0 ? null : clock("00:00", s.real); return `<li class="tl ${s.cold?"cold":""} ${s.fold?"fold":""} ${s.done?"done":""} ${i===nextIdx?"next":""}">
         <div class="t">${c ? c.s + (c.day ? `<small>${dayW(c.day)}</small>` : "") : "prima"}</div><div class="dot"></div>
-        <div class="b"><h4>${s.h}</h4>${s.p && !s.done?`<p>${s.p}</p>`:""}${/cottura/i.test(s.h) && !/Accendi/.test(s.h) ? `<div id="ferm-steps"></div>` : ""}${markUI(s,i)}${s.foldCtl ? `<div class="fold-ctl"><button type="button" class="chipbtn" id="fold-add">+ Aggiungi una piega</button>${s.foldCtl.n > 1 ? `<button type="button" class="chipbtn" id="fold-del">− Togli l'ultima</button>` : ""}${s.foldCtl.n !== s.foldCtl.nRec ? `<button type="button" class="linkish" id="fold-rec">torna a ${s.foldCtl.nRec}</button>` : ""}</div>` : ""}${s.g && !s.done?`<button class="linkish" data-guide="${s.g}" type="button">Come si fa</button>`:""}</div></li>`; }).join("")}
+        <div class="b"><h4>${s.h}</h4>${s.late ? `<p class="late-note">${s.h === "Accendi il forno" ? "L'orario previsto è passato: accendilo adesso. Ho spostato gli orari da qui in avanti." : "Inforna appena il forno è caldo: ho spostato l'orario ad adesso."}</p>` : ""}${s.cold && !teg ? fridgeWin(s) : ""}${s.p && !s.done?`<p>${s.p}</p>`:""}${/cottura/i.test(s.h) && !/Accendi/.test(s.h) ? `<div id="ferm-steps"></div>` : ""}${markUI(s,i)}${s.foldCtl ? `<div class="fold-ctl"><button type="button" class="chipbtn" id="fold-add">+ Aggiungi una piega</button>${s.foldCtl.n > 1 ? `<button type="button" class="chipbtn" id="fold-del">− Togli l'ultima</button>` : ""}${s.foldCtl.n !== s.foldCtl.nRec ? `<button type="button" class="linkish" id="fold-rec">torna a ${s.foldCtl.nRec}</button>` : ""}</div>` : ""}${s.g && !s.done?`<button class="linkish" data-guide="${s.g}" type="button">Come si fa</button>`:""}</div></li>`; }).join("")}
     </ol>
     <div class="new-recipe"><button type="button" class="btn primary" id="new-recipe">Nuova ricetta</button><p class="small muted">Azzera tutto: farine, grammi, dose, orari segnati e pieghe aggiunte. Restano solo temperatura della cucina e del frigo, planetaria, malto e tipo di lievito.</p></div>
   </section>
@@ -2010,7 +2038,11 @@ function compute(){
   const rh = $("#reset-h"); if (rh) rh.onclick = () => { S.hOver = null; save(); compute(); };
   $$("[data-guide]", out).forEach(b => b.onclick = () => openGuide(b.dataset.guide));
   const keepY = fn => { const y = scrollY; fn(); save(); compute(); scrollTo(0, y); };
-  $$(".mk-btn,.mk-small", out).forEach(b => b.onclick = () => keepY(() => { S.marks[b.dataset.k] = Date.now(); }));
+  $$(".mk-btn,.mk-small", out).forEach(b => b.onclick = () => {
+    /* una fase chiusa molto prima del previsto è quasi sempre un tocco per sbaglio: chiedo conferma */
+    if (b.dataset.early && b.dataset.sure !== "1"){ const t0 = b.textContent; b.dataset.sure = "1"; b.textContent = `È presto: finisce verso le ${b.dataset.early}. Tocca ancora per confermare`;
+      setTimeout(() => { if (b.isConnected){ b.dataset.sure = ""; b.textContent = t0; } }, 4000); return; }
+    keepY(() => { S.marks[b.dataset.k] = Date.now(); }); });
   $$(".mk-undo", out).forEach(b => b.onclick = () => keepY(() => { delete S.marks[b.dataset.k]; }));
   $$(".mk-time", out).forEach(el => { let pend = false;
     const commit = () => { if (!pend || !el.value) return; pend = false; const [h,m] = el.value.split(":").map(Number);
@@ -2197,13 +2229,13 @@ function renderFerm(steps, P, yS){
   const accum = Tr => { const out = [[tY, 0]]; let sum = 0; for (let t = tY; t < end; t += 5){ sum += rateAt(t, Tr)*5/60; out.push([t + 5, sum]); } return out; };
   const A0 = accum(T), AW = Tw === T ? A0 : accum(Tw);
   const valAt = (arr, t) => arr[clamp(Math.round((t - tY)/5), 0, arr.length - 1)][1];
-  let need = valAt(A0, tB); if (P.own && P.ownNeed && P.eq) need *= P.ownNeed / P.eq;
+  let need = valAt(A0, bake.realF != null ? bake.realF : tB); if (P.own && P.ownNeed && P.eq) need *= P.ownNeed / P.eq;
   if (!(need > 0) || !(tB > tY)){ box.innerHTML = ""; return; }
   const rT = (P.tol || need*1.5) / (P.eq || need), span = clamp(rT - 1, 0.25, 0.6);
   const yOf = m => m <= 1 ? (1 - Math.cos(Math.PI*m))/2 : Math.max(0.12, 1 - 0.6*Math.pow((m - 1)/span, 1.3));
   const tAt = (arr, mm) => { const e = arr.find(q => q[1] >= mm*need); return e ? e[0] : null; };
   const tPeak = tAt(AW, 1), w0 = tAt(AW, 0.92), w1 = tAt(AW, 1.08), mB = valAt(AW, tB)/need;
-  window._fermV = {tB, mB, tPeak};
+  window._fermV = {tB, mB, tPeak, w0, w1};
   const X0 = 8, X1 = 332, Y0 = 22, Y1 = 120;
   const x = t => X0 + (clamp(t, tY, end) - tY)/(end - tY)*(X1 - X0), y = v => Y1 - v*(Y1 - Y0);
   const line = AW.map(([t,v],i) => (i ? "L" : "M") + x(t).toFixed(1) + " " + y(yOf(v/need)).toFixed(1)).join(" ");
