@@ -741,7 +741,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 43</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 44</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -2659,8 +2659,13 @@ function formulaSvg(k){
   };
   return `<svg viewBox="0 0 160 120" aria-hidden="true">${map[k] || map.pagnotta}</svg>`;
 }
+/* la Home si disegna sempre: anche con una ricetta vuota (dopo "Nuova ricetta") e anche se una parte va in errore */
 function renderHome(){
-  renderSaved(); renderDiary();
+  try{ renderSaved(); }catch(e){ console.error(e); }
+  try{ renderDiary(); }catch(e){ console.error(e); }
+  try{ renderHomeMain(); }catch(e){ console.error(e); }
+}
+function renderHomeMain(){
   const live = $("#home-live"), fm = $("#home-formulas"), pa = $("#home-pantry"), ti = $("#home-tips");
   if (!live) return;
   const d = window._day;
@@ -2703,6 +2708,7 @@ const VIEWS = ["home","impasto","farine","tecnica","lieviti"];
 function go(v, noHash){
   if (!VIEWS.includes(v)) v = "home";
   VIEWS.forEach(x => { $("#v-"+x).hidden = x !== v; });
+  if (v === "home") renderHome();
   $$(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === v ? "page" : "false"));
   if (!noHash && location.hash !== "#"+v) { try{ history.replaceState(null, "", "#"+v); }catch(e){ location.hash = v; } }
   window.scrollTo(0,0);
