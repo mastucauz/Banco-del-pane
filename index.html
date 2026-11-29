@@ -668,6 +668,20 @@ body.sheet-open{overflow:hidden}
 #ferm-steps{margin:8px 0 10px -102px;position:relative;z-index:2}
 #ferm-steps .ferm{margin:0}
 #ferm-steps .wt,#ferm-steps .wt + p{display:none}
+
+/* v13: foto nel diario */
+.dy-ph-btn{display:inline-flex;align-items:center;gap:8px;justify-self:start;cursor:pointer}
+.dy-ph-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.dy-ph-prev{display:grid;gap:6px;justify-items:start}
+.dy-ph-prev:empty{display:none}
+.dy-ph-prev img{max-width:100%;max-height:220px;border-radius:12px;display:block;cursor:zoom-in}
+.dy-phw img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block;cursor:zoom-in;background:var(--sunken);min-height:80px}
+#ph-view{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:grid;place-items:center;padding:16px}
+#ph-view[hidden]{display:none}
+#ph-view img{max-width:100%;max-height:100%;border-radius:10px}
+#ph-view .ph-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);display:grid;place-items:center}
+#ph-view .ph-x svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}
+@media print{ .dy-phw{display:none} }
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -716,7 +730,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 40</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 41</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -2481,6 +2495,33 @@ function checkShared(){
   $("#si-no").onclick = () => { box.hidden = true; };
 }
 
+/* ===== foto del diario: IndexedDB, compresse ===== */
+const photoDB = (() => { let pr = null;
+  const db = () => pr || (pr = new Promise((ok, ko) => { try{ const r = indexedDB.open("bdp_photos", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }catch(e){ ko(e); } }));
+  const tx = (mode, fn) => db().then(d => new Promise((ok, ko) => { const t = d.transaction("p", mode), q = fn(t.objectStore("p")); t.oncomplete = () => ok(q && q.result); t.onerror = () => ko(t.error); }));
+  return { put:(k, v) => tx("readwrite", st => st.put(v, k)), get:k => tx("readonly", st => st.get(k)), del:k => tx("readwrite", st => st.delete(k)) };
+})();
+function compressPhoto(file, max = 1280, q = 0.72){
+  return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), w = Math.round(im.naturalWidth*k), h = Math.round(im.naturalHeight*k);
+      const c = document.createElement("canvas"); c.width = w; c.height = h; c.getContext("2d").drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u);
+      c.toBlob(b => b ? ok(b) : ko(new Error("toBlob")), "image/jpeg", q); };
+    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error("img")); }; im.src = u; });
+}
+const phURL = {};
+function loadPhotos(root){
+  $$("img[data-dy-ph]", root).forEach(img => { const k = img.dataset.dyPh;
+    if (phURL[k]){ img.src = phURL[k]; return; }
+    photoDB.get(k).then(b => { if (b){ phURL[k] = URL.createObjectURL(b); img.src = phURL[k]; } else img.closest(".dy-phw")?.remove(); }).catch(() => img.closest(".dy-phw")?.remove()); });
+}
+function showPhoto(src){
+  let ov = $("#ph-view"); if (!ov){ ov = document.createElement("div"); ov.id = "ph-view"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Foto");
+    ov.innerHTML = `<img alt=""><button type="button" class="ph-x" aria-label="Chiudi">${ICON.x}</button>`; document.body.appendChild(ov);
+    ov.onclick = () => { ov.hidden = true; }; }
+  ov.querySelector("img").src = src; ov.hidden = false;
+}
+
 /* ===== diario delle cotture ===== */
 let diary = store.get("bdp_diary", []);
 const DY = {
@@ -2488,7 +2529,12 @@ const DY = {
   crumb:[["fitta","Fitta"],["giusta","Giusta"],["aperta","Molto aperta"]],
   crust:[["morbida","Morbida"],["giusta","Giusta"],["dura","Troppo dura"]]
 };
-const dyForm = {r:0, rise:"giusto", crumb:"giusta", crust:"giusta"};
+const dyForm = {r:0, rise:"giusto", crumb:"giusta", crust:"giusta", photo:null};
+function dyPhotoUI(){ const w = $("#dy-ph-prev"); if (!w) return;
+  if (dyForm.photo){ if (!dyForm.photoURL) dyForm.photoURL = URL.createObjectURL(dyForm.photo);
+    w.innerHTML = `<img src="${dyForm.photoURL}" alt="La foto che salverai"><button type="button" class="linkish" id="dy-ph-rm">Togli la foto</button>`; $("#dy-ph-lbl").textContent = "Cambia foto"; }
+  else { w.innerHTML = ""; $("#dy-ph-lbl").textContent = "Aggiungi una foto"; }
+}
 function diaryTips(e){
   const t = [];
   if (e.rise === "piatto") t.push(["water", `Pane piatto: con questa farina l'acqua al ${e.H}% era forse troppa, oppure è lievitato oltre il picco. La prossima volta prova al ${e.H - 3}% e inforna nella prima metà della fascia verde.`]);
@@ -2509,10 +2555,17 @@ function renderDiaryForm(){
     <div class="field"><span class="lbl">Sviluppo</span>${seg("rise")}</div>
     <div class="field"><span class="lbl">Mollica</span>${seg("crumb")}</div>
     <div class="field"><span class="lbl">Crosta</span>${seg("crust")}</div>
+    <div class="field"><span class="lbl">Foto</span>
+      <label class="btn dy-ph-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="dy-ph-lbl">Aggiungi una foto</span><input type="file" accept="image/*" id="dy-photo" hidden></label>
+      <div id="dy-ph-prev" class="dy-ph-prev"></div></div>
     <div class="field"><label for="dy-note">Note</label><textarea id="dy-note" rows="3" placeholder="Es. un po' acido, ottimo il giorno dopo"></textarea></div>
     <button type="button" class="btn primary" id="dy-save">Salva nel diario</button>
     <div id="dy-out"></div>
   </section>`;
+  $("#dy-photo").onchange = async ev => { const f = ev.target.files && ev.target.files[0]; ev.target.value = ""; if (!f) return;
+    try{ const b = await compressPhoto(f); if (dyForm.photoURL) URL.revokeObjectURL(dyForm.photoURL); dyForm.photo = b; dyForm.photoURL = null; dyPhotoUI(); }
+    catch(e){ toast("Non riesco a leggere questa foto"); } };
+  dyPhotoUI();
 }
 document.addEventListener("click", e => {
   const st = e.target.closest("[data-star]"); if (st){ dyForm.r = +st.dataset.star; $$(".stars [data-star]").forEach(b => { const on = +b.dataset.star <= dyForm.r; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(+b.dataset.star === dyForm.r)); }); return; }
@@ -2524,18 +2577,24 @@ document.addEventListener("click", e => {
     const H = S.hOver ?? lastSum.H;
     const ent = {id:"d" + Date.now().toString(36), d: Date.now(), n: lastSum.R.l, s: o, c: cust, r: dyForm.r, rise: dyForm.rise, crumb: dyForm.crumb, crust: dyForm.crust, note: $("#dy-note").value.trim(), H: lastSum.H, W: Math.round(lastSum.A.W), F: Math.round(lastSum.A.F)};
     ent.tips = diaryTips(ent).map(x => x[1]);
+    if (dyForm.photo){ ent.ph = true; phURL[ent.id] = dyForm.photoURL || URL.createObjectURL(dyForm.photo);
+      photoDB.put(ent.id, dyForm.photo).catch(() => { ent.ph = false; store.set("bdp_diary", diary); renderDiary(); toast("Spazio pieno: la foto non è stata salvata"); }); }
+    const dropped = [ent, ...diary].slice(100); dropped.forEach(x => { if (x.ph) photoDB.del(x.id).catch(() => {}); });
     diary = [ent, ...diary].slice(0, 100); store.set("bdp_diary", diary);
     const tips = diaryTips(ent);
     $("#dy-out").innerHTML = `<div class="dy-done"><b>Salvato nel diario.</b>${tips.map(([k,t]) => `<p>${t}</p>${k === "water" || k === "water+" ? `<button type="button" class="btn" data-dy-h="${k === "water" ? ent.H - 3 : ent.H + 3}">Imposta l'acqua al ${k === "water" ? ent.H - 3 : ent.H + 3}%</button>` : ""}`).join("")}</div>`;
-    Object.assign(dyForm, {r:0, rise:"giusto", crumb:"giusta", crust:"giusta"}); $("#dy-note").value = "";
+    Object.assign(dyForm, {r:0, rise:"giusto", crumb:"giusta", crust:"giusta", photo:null, photoURL:null}); $("#dy-note").value = ""; dyPhotoUI();
     $$(".stars [data-star]").forEach(b => { b.classList.remove("on"); b.setAttribute("aria-checked", "false"); });
     $$(".dy-seg").forEach(sg => sg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.dv === dyForm[sg.dataset.dk]))));
     renderDiary(); toast("Cottura salvata nel diario"); return;
   }
+  if (e.target.closest("#dy-ph-rm")){ if (dyForm.photoURL) URL.revokeObjectURL(dyForm.photoURL); dyForm.photo = dyForm.photoURL = null; dyPhotoUI(); return; }
+  const pi = e.target.closest("img[data-dy-ph], #dy-ph-prev img"); if (pi && pi.src){ showPhoto(pi.src); return; }
   const dh = e.target.closest("[data-dy-h]"); if (dh){ S.hOver = +dh.dataset.dyH; markEdited(); compute(); setPane("impasto", true); toast(`Acqua impostata al ${dh.dataset.dyH}%`); return; }
   const rf = e.target.closest("[data-dy-redo]"); if (rf){ const en = diary.find(x => x.id === rf.dataset.dyRedo); if (en) applyRecipe(en.s, en.c); return; }
   const dd = e.target.closest("[data-dy-del]"); if (dd){
     if (dd.dataset.sure !== "1"){ dd.dataset.sure = "1"; dd.textContent = "Tocca ancora per eliminare"; setTimeout(() => { dd.dataset.sure = ""; dd.textContent = "Elimina"; }, 3000); return; }
+    photoDB.del(dd.dataset.dyDel).catch(() => {});
     diary = diary.filter(x => x.id !== dd.dataset.dyDel); store.set("bdp_diary", diary); renderDiary(); return; }
   if (e.target.closest("#dy-all")){ dyAll = !dyAll; renderDiary(); }
 });
@@ -2549,10 +2608,12 @@ function renderDiary(){
     return `<article class="dy-card">
       <div class="dy-top"><div><b>${esc(en.n)}</b><small>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · ${fmt(en.F)} g di farina · acqua ${en.H}% · W ≈ ${en.W}</small></div><span class="dy-stars" aria-label="${en.r} su 5">${"★".repeat(en.r)}<span>${"★".repeat(5 - en.r)}</span></span></div>
       <div class="dy-chips"><span>Sviluppo: ${lab("rise", en.rise)}</span><span>Mollica: ${lab("crumb", en.crumb)}</span><span>Crosta: ${lab("crust", en.crust)}</span></div>
+      ${en.ph ? `<div class="dy-phw"><img data-dy-ph="${en.id}" alt="Foto del pane del ${d.getDate()}/${d.getMonth()+1}"></div>` : ""}
       ${en.note ? `<p class="dy-note">${esc(en.note)}</p>` : ""}
       ${en.tips && en.tips.length ? `<p class="small muted">Per la volta dopo: ${esc(en.tips[0])}</p>` : ""}
       <div class="dy-btns"><button type="button" class="btn" data-dy-redo="${en.id}">Rifai questa ricetta</button><button type="button" class="linkish" data-dy-del="${en.id}">Elimina</button></div>
     </article>`; }).join("") + (diary.length > 3 ? `<button type="button" class="linkish" id="dy-all">${dyAll ? "Mostra solo le ultime" : `Vedi tutte (${diary.length})`}</button>` : "");
+  loadPhotos(box);
 }
 
 /* ===== home ===== */
