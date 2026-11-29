@@ -743,7 +743,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 47</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 48</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1473,9 +1473,22 @@ function compute(){
   { const ctf = $("#coldtoday-field"); if (ctf) ctf.hidden = S.endDay !== 0; }
   const autoG = yeastLev ? levDose(S.lev, P, A.F) : 0;
   $("#in-own").placeholder = yeastLev ? fmt(autoG,1) : "";
+  /* dose bloccata: dopo che hai iniziato (autolisi o lievito segnati) la dose resta quella che hai pesato;
+     senza blocco il programma ripartirebbe dall'ora attuale e, con l'ora di infornata fissa, la dose crescerebbe col passare del tempo */
+  const started = !!(S.marks && (S.marks.lievito != null || S.marks.autolisi != null));
+  if (!started) S.lockY = null;
+  const lk = started && S.lockY && S.lockY.lev === S.lev && S.lockY.P ? S.lockY : null;
+  if (lk){
+    /* il programma resta quello di quando hai iniziato: stessa dose, stessi tempi. Se cambi la temperatura della cucina, adatto solo le ore in cucina */
+    const L = lk.P, k = L.f / P.f;
+    P = Object.assign({}, P, L, {f: P.f, T: P.T, why: "", ownMsg: "", locked: true});
+    if (L.mode === "room"){ P.use = L.use*k; P.bulk = L.bulk*k; P.app = L.app*k; P.total = overheadH + P.use; }
+    else { P.bulk = L.bulk*k; P.post = (L.post||0)*k; P.app = P.post; P.total = overheadH + P.bulk + L.fh + P.post; }
+  }
+  const kLev = S.lev === "secco" ? 0.35 : S.lev === "essic" ? ESSIC_K : 1;
   if (yeastLev && S.myDose > 0){
-    const pct = (S.lev === "secco" ? S.myDose/0.35 : S.lev === "essic" ? S.myDose/ESSIC_K : S.myDose) / A.F * 100;
-    P = adaptToDose(P, pct, overheadH);
+    const pct = S.myDose / kLev / A.F * 100;
+    P = adaptToDose(P, pct, overheadH); P.locked = false;
   }
   const usesStarter = P.starter;
   S.start = "00:00";
@@ -1491,6 +1504,8 @@ function compute(){
   const water = Math.max(0, flourTot * H/100 - stWater - (PF ? PF.w : 0));
   const salt = flourTot * saltPct / 100;
   const yG = yeastLev ? levDose(S.lev, P, A.F - (PF ? PF.f : 0)) : 0;
+  if (started && !lk){ const L = {}; ["mode","use","bulk","app","fh","post","eq","fresh","lmPct","f","total","starter","tol"].forEach(x => { if (P[x] !== undefined) L[x] = P[x]; });
+    S.lockY = {lev: S.lev, P: L}; save(); }
   const extras = teg && R.extra ? R.extra(A.F).filter(x => !(S.malt !== "no" && /[Mm]alto/.test(x[0]))) : [];
   const maltPct = S.malt === "no" ? 0 : (S.maltPct ?? MALT_DEF[S.malt]);
   $("#malt-box").hidden = S.malt === "no"; if (S.malt !== "no" && document.activeElement !== $("#in-malt")) $("#in-malt").value = showIn(maltPct);
@@ -1541,7 +1556,7 @@ function compute(){
       <div class="stage-ax"><span>${at(t0)}</span><span>${at(endMin)}</span></div>`; })()}
     ${cmpBox}
     ${P.why ? `<p class="small"><b>${P.why}</b></p>` : ""}
-    ${P.own ? `<p class="small"><b>Con la tua dose (${fmt(S.myDose,1)} g).</b> Per il mio programma standard userei ${fmt(autoG,1)} g. Ho tenuto i tuoi grammi e ho adattato le ore: ${P.mode==="fridge" ? `prima lievitazione ${hm(P.bulk)}, frigo ${hm(P.fh)}${P.post>0.1?`, poi ${hm(P.post)} fuori frigo prima di infornare`:", poi in forno direttamente dal frigo"}` : `in tutto ${hm(P.use)} di lievitazione a ${T} °C`}.${P.ownMsg ? ` <b>${P.ownMsg}</b>` : ""}</p>` : ""}
+    ${P.locked ? `<p class="small"><b>Ricetta bloccata: hai già iniziato.</b> Dose e tempi restano quelli di quando hai iniziato${yeastLev ? ` (${fmt(yG,1)} g di lievito)` : ` (${fmt(starter)} g di ${S.lev === "licoli" ? "licoli" : "lievito madre"})`}, anche se torni indietro o passa il tempo. Gli orari seguono i passi che spunti. Se cambi la temperatura della cucina adatto solo le ore di lievitazione. Per ripartire da zero usa "Ricomincia" negli orari o "Nuova ricetta".</p>` : P.own ? `<p class="small"><b>Con la tua dose (${fmt(S.myDose,1)} g).</b> Per il mio programma standard userei ${fmt(autoG,1)} g. Ho tenuto i tuoi grammi e ho adattato le ore: ${P.mode==="fridge" ? `prima lievitazione ${hm(P.bulk)}, frigo ${hm(P.fh)}${P.post>0.1?`, poi ${hm(P.post)} fuori frigo prima di infornare`:", poi in forno direttamente dal frigo"}` : `in tutto ${hm(P.use)} di lievitazione a ${T} °C`}.${P.ownMsg ? ` <b>${P.ownMsg}</b>` : ""}</p>` : ""}
   </div><div id="ferm-box"></div>`;
   { const oa = $("#in-ovenat"); if (oa){
       if (document.activeElement !== oa) oa.value = at(endMin).split(" ")[0];
