@@ -705,6 +705,8 @@ body.sheet-open{overflow:hidden}
 #lv-empty{display:none}
 #v-impasto.no-flour[data-pane="lievitazione"] #lv-empty{display:block}
 #v-impasto.no-flour .card[data-p="lievitazione"]:not(#lv-empty), #v-impasto.no-flour .pnext[data-p="lievitazione"], #v-impasto.no-flour #top-alerts{display:none!important}
+.dose-why{margin:10px 0 0}
+.water-hot{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--ink)}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -753,7 +755,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 53</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 54</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1551,7 +1553,11 @@ function compute(){
   const FT = S.ftemp ?? T;
   $("#in-ftemp").placeholder = String(T);
   const wTraw = Math.round(four ? 4*DDT - FT - T - (PF ? PF.T : T) - fr : 3*DDT - FT - T - fr);
-  const wT = clamp(wTraw, 2, 45);
+  const WMAX = 35;
+  const wT = clamp(wTraw, 2, WMAX);
+  /* se servirebbe acqua troppo calda: quanto viene l'impasto con 35 °C e a che temperatura dovrebbe essere la farina */
+  const wDough = 25 - (wTraw - WMAX)/(four ? 4 : 3);
+  const wHot = wTraw > WMAX && wDough < 24.5 ? {need: wTraw, dough: Math.round(wDough), flour: FT + (wTraw - WMAX), cold: FT < T - 1} : null;
   const wExplain = `${four?"4":"3"} × 25 °C (impasto finito) = ${four?100:75}, meno farina ${FT} °C, cucina ${T} °C${four?`, ${PF ? (PF.k === "poolish" ? "poolish" : "biga") : "lievito"} ${PF ? PF.T : T} °C`:""} e attrito ${S.mixer==="planetaria"?"della planetaria":S.mixer==="spirale"?"della spirale":"delle mani"} ${fmt(fr)} °C${(S.fric||{})[S.mixer] != null ? " (tarato da te)" : " (stima, da tarare)"} = <b>${wTraw} °C</b>${wTraw<4?" (usa acqua di frigo con qualche cubetto di ghiaccio)":wTraw>40?" (non superare i 40 °C: scendi a 38–40 e accetta un impasto un po' più freddo)":""}.`;
 
   /* box programma */
@@ -1559,13 +1565,13 @@ function compute(){
   const endMin = t0 + P.total*60;
   const levWord = S.lev==="fresco"?"lievito di birra fresco":S.lev==="secco"?"lievito secco":S.lev==="essic"?"lievito madre essiccato":S.lev==="lm"?"lievito madre":"licoli";
   /* confronto esplicito: senza frigo, una notte, due notti (stessa farina e cucina) */
-  const cmpDays = [0,1,2].map(d => { const keep = S.endDay, keepO = S.ovenAt; S.endDay = d; S.ovenAt = null; const Q = makePlan("fresco", A, overheadH); S.endDay = keep; S.ovenAt = keepO; return Q; });
+  const cmpDays = [0,1,2].map(d => { const keep = S.endDay, keepO = S.ovenAt; S.endDay = d; const Q = makePlan("fresco", A, overheadH); S.endDay = keep; S.ovenAt = keepO; return Q; });
   const cmpK = S.lev==="secco" ? 0.35 : S.lev==="essic" ? ESSIC_K : 1;
-  const cmpG = Q => fmt(A.F * Q.fresh / 100 * cmpK, 1);
-  const cmpBox = yeastLev ? `<div class="doses"><div class="doses-h">Dose di ${levWord} per ${fmt(A.F)} g di farina</div>
-      <div class="doses-row${S.endDay===0?" on":""}"><span>Senza frigo</span><b>${cmpG(cmpDays[0])} g</b></div>
-      <div class="doses-row${S.endDay===1?" on":""}"><span>Una notte in frigo</span><b>${cmpG(cmpDays[1])} g</b></div>
-      <div class="doses-row${S.endDay===2?" on":""}"><span>Due notti in frigo</span><b>${cmpG(cmpDays[2])} g</b></div>
+  const cmpG = (Q, d) => d === S.endDay ? fmt(yG, 1) : fmt((A.F - (PF ? PF.f : 0)) * Q.fresh / 100 * cmpK, 1);
+  const cmpBox = yeastLev ? `<div class="doses"><div class="doses-h">Dose di ${levWord} per ${fmt(A.F)} g di farina${S.ovenAt != null ? `, infornando alle ${at(S.ovenAt).split(" ")[0]}` : ""}</div>
+      <div class="doses-row${S.endDay===0?" on":""}"><span>Senza frigo</span><b>${cmpG(cmpDays[0], 0)} g</b></div>
+      <div class="doses-row${S.endDay===1?" on":""}"><span>Una notte in frigo</span><b>${cmpG(cmpDays[1], 1)} g</b></div>
+      <div class="doses-row${S.endDay===2?" on":""}"><span>Due notti in frigo</span><b>${cmpG(cmpDays[2], 2)} g</b></div>
     </div>` : "";
   $("#plan-box").innerHTML = `<div class="plan">
     <div class="plan-grid">
@@ -1582,6 +1588,12 @@ function compute(){
       segs.push({l:"Forno", h:0.75, c:"oven"});
       return `<div class="stages" aria-label="Tempi: ${segs.map(x => x.l + " " + hm(x.h)).join(", ")}">${segs.map(x => `<div class="st ${x.c}" style="flex:${Math.max(0.9, Math.sqrt(x.h)*1.6).toFixed(2)}"><b>${x.l}</b><small>${x.c === "oven" ? at(endMin).split(" ")[0] : hm(x.h)}</small></div>`).join("")}</div>
       <div class="stage-ax"><span>${at(t0)}</span><span>${at(endMin)}</span></div>`; })()}
+    <p class="small dose-why">${(() => {
+      const amt = yeastLev ? `${fmt(yG,1)} g` : `${fmt(starter)} g di ${S.lev === "licoli" ? "licoli" : "lievito madre"} (${fmt(P.lmPct)}%)`;
+      const time = P.mode === "fridge" ? `${hm(P.bulk + (P.post||0))} in cucina a ${T} °C e ${hm(P.fh)} in frigo a ${fridgeT()} °C` : `circa ${hm(P.use)} di lievitazione a ${T} °C`;
+      const auto = S.ovenAt == null && !P.locked && !P.own ? ` L'ora di infornata l'ho scelta io, con una lievitazione media: né troppo veloce (poco sapore) né troppo lunga. Se scegli tu l'ora, la dose si adatta.` : "";
+      return `<b>Perché ${amt}:</b> hai ${time}, cioè l'equivalente di ${fmt(P.eq,1)} ore a 24 °C. Più ore o più caldo vuol dire meno lievito.${auto}`; })()}</p>
+    ${wHot ? `<p class="small water-hot"><b>Acqua a 35 °C, non di più.</b> Con la farina a ${FT} °C servirebbe acqua a ${wHot.need} °C per avere l'impasto a 25 °C, ma oltre i 35 °C il lievito soffre. Con acqua a 35 °C l'impasto viene a circa ${wHot.dough} °C e parte un po' più piano.${wHot.cold ? ` Meglio: tira fuori la farina dal frigo 1–2 ore prima, così arriva almeno a ${Math.round(wHot.flour)} °C.` : ` Se puoi, scalda un po' la cucina o lascia l'impasto in un posto tiepido.`}</p>` : ""}
     ${cmpBox}
     ${P.why ? `<p class="small"><b>${P.why}</b></p>` : ""}
     ${P.locked ? `<p class="small"><b>Ricetta bloccata: hai già iniziato.</b> Dose e tempi restano quelli di quando hai iniziato${yeastLev ? ` (${fmt(yG,1)} g di lievito)` : ` (${fmt(starter)} g di ${S.lev === "licoli" ? "licoli" : "lievito madre"})`}, anche se torni indietro o passa il tempo. Gli orari seguono i passi che spunti. Se cambi la temperatura della cucina adatto solo le ore di lievitazione. Per ripartire da zero usa "Ricomincia" negli orari o "Nuova ricetta".</p>` : P.own ? `<p class="small"><b>Con la tua dose (${fmt(S.myDose,1)} g).</b> Per il mio programma standard userei ${fmt(autoG,1)} g. Ho tenuto i tuoi grammi e ho adattato le ore: ${P.mode==="fridge" ? `prima lievitazione ${hm(P.bulk)}, frigo ${hm(P.fh)}${P.post>0.1?`, poi ${hm(P.post)} fuori frigo prima di infornare`:", poi in forno direttamente dal frigo"}` : `in tutto ${hm(P.use)} di lievitazione a ${T} °C`}.${P.ownMsg ? ` <b>${P.ownMsg}</b>` : ""}</p>` : ""}
