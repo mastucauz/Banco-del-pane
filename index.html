@@ -743,6 +743,13 @@ body.sheet-open{overflow:hidden}
 .bp-lim b{font-family:var(--f-num);font-size:1.2rem}
 .bp-lim small{font-size:.74rem;color:var(--muted)}
 .bp-lim .hot{background:var(--warn-bg)}
+.dolce-box{display:none}
+#v-impasto.is-dolce .dolce-box{display:block}
+#v-impasto.is-dolce #flour-rows, #v-impasto.is-dolce .btn-row, #v-impasto.is-dolce #ex-flag, #v-impasto.is-dolce #level-field, #v-impasto.is-dolce #mix-box{display:none!important}
+.dl-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.dl-fl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.dl-fl li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--sunken);border-radius:12px;padding:10px 12px;font-size:.92rem}
+.dl-fl b{font-family:var(--f-num);white-space:nowrap}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -792,7 +799,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 57</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 58</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -811,6 +818,7 @@ body.sheet-open{overflow:hidden}
         <div class="field"><span class="lbl">Dolci vegani</span><div class="seg" id="seg-style-dolci"></div></div>
       </div>
       <div class="sect-h"><h3>Farine</h3><span class="eyebrow" id="ex-flag">Esempio, cambialo</span></div>
+      <div id="dolce-box" class="dolce-box"></div>
       <div id="flour-rows"></div>
       <div class="btn-row">
         <button class="btn ghost" id="add-flour" type="button">+ Aggiungi farina</button>
@@ -819,7 +827,7 @@ body.sheet-open{overflow:hidden}
       <div class="total-line"><span>Farina totale</span><span class="num" id="flour-total">0 g</span></div>
       <div id="mix-box" class="mix-box"></div>
       <div id="recipe-info"></div>
-      <div class="field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
+      <div class="field" id="level-field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
     </div>
 
     <div class="card" data-p="impasto">
@@ -1203,7 +1211,9 @@ const RECIPES = {
 };
 /* ===== dolci vegani lievitati: grammi presi dalla fonte, scritti in % sulla farina ===== */
 Object.assign(RECIPES, {
-  panbrioche:{l:"Pan brioche vegano", kind:"dolce", liq:"Latte di soia", H:56, salt:0, sweet:10, post:1.5, bakeT:180, bakeMin:30, src:"gz_pbv",
+  panbrioche:{l:"Pan brioche vegano", kind:"dolce",
+    flours:[{id:"gmi-00", g:100, n:"Farina 00 (nella fonte va nel lievitino)"},{id:"cap-aria", g:400, n:"Farina 0 forte, W almeno 280 (per esempio Caputo Aria)"}],
+    qty:[[1,"1 stampo da plumcake 25–30 cm"],[2,"2 stampi"]], liq:"Latte di soia", H:56, salt:0, sweet:10, post:1.5, bakeT:180, bakeMin:30, src:"gz_pbv",
     orig:{g:"5 g di lievito di birra fresco su 500 g di farina (1%)", t:"lievitino 1 ora, poi circa 4 ore finché raddoppia e 1 ora nello stampo"},
     desc:"Dalla ricetta della fonte: 500 g di farina (100 g di 00 nel lievitino e 400 g di 0, forte: W almeno 280), 280 ml di latte di soia, 50 g di zucchero, 40 g di burro vegetale o margarina, vaniglia. La fonte non mette sale. Il lievitino di 1 ora qui è dentro la prima lievitazione.",
     extra: F => [["Zucchero semolato", F*0.10, "10%"],["Burro vegetale o margarina", F*0.08, "8%"],["Vaniglia (aroma)", 0, `${hP(Math.round(F/500*2)/2)} ${F/500 > 1.25 ? "cucchiaini" : "cucchiaino"}`]],
@@ -1211,7 +1221,9 @@ Object.assign(RECIPES, {
     finish:"Spennella la superficie con un velo di latte di soia.",
     bake:"Forno statico a 180 °C, ripiano centrale o il secondo dal basso, circa 30 minuti. Se sopra scurisce troppo, copri con un foglio di alluminio.",
     after:"Sforna, lascia 10 minuti nello stampo e poi raffredda su una griglia prima di tagliare."},
-  maritozzi:{l:"Maritozzi vegani", kind:"dolce", liq:"Latte di soia", H:50, salt:0, sweet:20, post:1.5, piece:100, pieceW:["maritozzo","maritozzi"], bakeT:180, bakeMin:15, src:"pbs_mar",
+  maritozzi:{l:"Maritozzi vegani", kind:"dolce",
+    flours:[{id:"cap-manitoba", g:500, n:"Farina di forza (Manitoba)"}],
+    qty:[[0.5,"5 maritozzi"],[1,"10 maritozzi"],[1.5,"15 maritozzi"],[2,"20 maritozzi"]], liq:"Latte di soia", H:50, salt:0, sweet:20, post:1.5, piece:100, pieceW:["maritozzo","maritozzi"], bakeT:180, bakeMin:15, src:"pbs_mar",
     orig:{g:"20 g di lievito di birra fresco (o 7 g di secco) su 500 g di farina (4%)", t:"2–3 ore in un posto tiepido finché triplica, poi 1 ora dopo la forma"},
     desc:"Dalla ricetta della fonte: 500 g di farina di forza (o 00), 250 g di latte di soia tiepido, 100 g di zucchero, 70 g di olio di semi di girasole, 50 g di uvetta, vaniglia, scorza di 1 arancia, un pizzico di sale. Pezzi da circa 100 g. Ripieno: panna vegetale montata.",
     extra: F => [["Zucchero", F*0.20, "20%"],["Olio di semi di girasole", F*0.14, "14%"],["Uvetta (dopo l'impasto)", F*0.10, "10%"],["Vaniglia (estratto)", 0, `${hP(Math.round(F/250*2)/2)} cucchiaini`],["Scorza d'arancia", 0, `${F/500 > 1.25 ? "di " + hP(Math.round(F/500*2)/2) + " arance" : "di 1 arancia"}`],["Sale", 0, "un pizzico"],["Ripieno: panna vegetale da montare", F*0.80, "80%"]],
@@ -1219,7 +1231,9 @@ Object.assign(RECIPES, {
     finish:"Spennella i maritozzi con un velo di latte di soia.",
     bake:"Forno a 180 °C, ripiano basso, 14–16 minuti: devono essere dorati ma ancora morbidi.",
     after:"Lasciali raffreddare del tutto. Poi aprili con un taglio di lato e riempili di panna vegetale montata, livellando con una spatola."},
-  cornettimorbidi:{l:"Cornetti morbidi vegani", kind:"dolce", liq:"Acqua", H:48.4, salt:1.3, sweet:34, post:1.5, bakeT:190, bakeMin:18, src:"mpt_bri",
+  cornettimorbidi:{l:"Cornetti morbidi vegani", kind:"dolce",
+    flours:[{id:"cap-manitoba", g:180, n:"Farina Manitoba (100 g nel lievitino della fonte e 80 g nell'impasto)"},{id:"cap-integrale", g:130, n:"Farina integrale (50 g nel lievitino e 80 g nell'impasto)"}],
+    qty:[[1,"8 cornetti"],[2,"16 cornetti"],[3,"24 cornetti"]], liq:"Acqua", H:48.4, salt:1.3, sweet:34, post:1.5, bakeT:190, bakeMin:18, src:"mpt_bri",
     orig:{g:"3 g di lievito di birra secco su 310 g di farina (circa 8,6 g di fresco, 2,8%)", t:"lievitino 1 ora, poi 3–4 ore finché triplica e 1 ora dopo la forma"},
     desc:"Dalla ricetta della fonte (Alice Mazzo): 310 g di farina (180 g di Manitoba e 130 g di integrale), 150 ml d'acqua, 105 g di zucchero di canna, 40 ml di olio di cocco, 4 g di sale, scorza d'arancia e di limone, 150 g di marmellata di albicocche senza zuccheri aggiunti per il ripieno. Il lievitino di 1 ora qui è dentro la prima lievitazione.",
     extra: F => [["Zucchero di canna", F*105/310, "34%"],["Olio di cocco (40 ml ogni 310 g di farina)", F*37/310, "12%"],["Scorza d'arancia e di limone", 0, "q.b."],["Ripieno: marmellata di albicocche", F*150/310, "48%"]],
@@ -1240,7 +1254,7 @@ const DEFAULT = {
   rows:[{id:"petra-1111", g:700},{id:"cap-integrale", g:300}],
   style:"pagnotta", level:"intermedio", lev:"fresco", temp:22,
   start:"08:00", endDay:0, ftemp:null, malt:"no", maltPct:null,
-  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, example:true, panW:30, panL:40, panN:1
+  pieces:1, dk:1, rowsPane:null, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, example:true, panW:30, panL:40, panN:1
 };
 let S = Object.assign({}, DEFAULT, store.get("bdp_state", {}));
 if (!RECIPES[S.style]) S.style = "pagnotta";
@@ -1548,7 +1562,26 @@ function renderRecipeInfo(A, H, R){
   if (fit) fit.onclick = () => { const k = flourNeed / A.F; S.rows.forEach(r => r.g = Math.round(r.g * k / 5) * 5); markEdited(); renderRows(); compute(); toast("Farine adattate alla teglia"); };
 }
 
+function syncDolce(){
+  const R = RECIPES[S.style], v = $("#v-impasto");
+  if (R && R.kind === "dolce"){
+    if (!S.rowsPane) S.rowsPane = JSON.parse(JSON.stringify(S.rows));
+    const ks = R.qty.map(q => q[0]); if (!ks.includes(S.dk)) S.dk = 1;
+    S.rows = R.flours.map(f => ({id: f.id, g: Math.round(f.g * S.dk)}));
+    v.classList.add("is-dolce");
+    const box = $("#dolce-box");
+    if (box){ box.innerHTML = `<p class="small muted" style="margin:0 0 8px">Le farine le decide la ricetta: non devi scegliere niente.</p>
+      <ul class="dl-fl">${R.flours.map(f => `<li><span>${esc(f.n)}</span><b>${fmt(f.g * S.dk)} g</b></li>`).join("")}</ul>
+      <div class="field"><span class="lbl">Quanti ne fai</span><div class="seg" id="seg-dk">${R.qty.map(([k,l]) => `<button type="button" data-dk="${k}" aria-pressed="${S.dk === k}">${l}</button>`).join("")}</div></div>`;
+      box.querySelector("#seg-dk").onclick = e => { const b = e.target.closest("[data-dk]"); if (!b) return; S.dk = +b.dataset.dk; markEdited(); compute(); }; }
+    renderRows();
+  } else {
+    if (S.rowsPane){ S.rows = S.rowsPane; S.rowsPane = null; renderRows(); }
+    if (v) v.classList.remove("is-dolce");
+  }
+}
 function compute(){
+  syncDolce();
   const A = analyzeMix();
   $("#flour-total").textContent = A ? fmt(A.F) + " g" : "0 g";
   renderMix(A); renderEq();
@@ -2097,7 +2130,7 @@ function compute(){
     <div class="eyebrow">${dolce ? esc(R.liq) + ", come nella fonte" : "Acqua consigliata"} · ${esc(R.l)}</div>
     <div class="big"><span class="num">${hP(H)}%</span><span class="sub">${fmt(water + (PF ? PF.w : 0))} g di ${(R.liq || "acqua").toLowerCase()}${PF ? ` (di cui ${fmt(PF.w)} g nel${PF.k === "poolish" ? " poolish" : "la biga"})` : ""}${usesStarter?` (+${fmt(stWater)} g nel ${S.lev==="licoli"?"licoli":"lievito madre"})`:""} su ${fmt(flourTot)} g di farina</span></div>
     ${hydroChart(lo, hi, H)}
-    <div class="ovr"><label for="in-hover">Vuoi provare un'altra idratazione? ${S.hOver!=null?`<button class="linkish" id="reset-h" style="color:inherit">torna a ${rec}%</button>`:""}</label><input id="in-hover" type="range" min="50" max="95" step="1" value="${H}"></div>
+    <div class="ovr"${dolce ? " hidden" : ""}><label for="in-hover">Vuoi provare un'altra idratazione? ${S.hOver!=null?`<button class="linkish" id="reset-h" style="color:inherit">torna a ${rec}%</button>`:""}</label><input id="in-hover" type="range" min="50" max="95" step="1" value="${H}"></div>
   </section>
 
   <section class="card" aria-labelledby="h-ric">
@@ -2994,7 +3027,7 @@ function renderHomeMain(){
   ti.innerHTML = tips.map(([k,t]) => `<div class="note ${k}">${ICON[k]}<p>${t}</p></div>`).join("");
 }
 [$("#home-formulas"), $("#home-dolci")].forEach(el => el && el.addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
-  S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(`${RECIPES[S.style].l}: ora scegli le farine`); }));
+  S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(RECIPES[S.style].kind === "dolce" ? `${RECIPES[S.style].l}: ricetta pronta, scegli solo quanti ne fai` : `${RECIPES[S.style].l}: ora scegli le farine`); }));
 $("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
   if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
