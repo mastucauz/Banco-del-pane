@@ -707,6 +707,29 @@ body.sheet-open{overflow:hidden}
 #v-impasto.no-flour .card[data-p="lievitazione"]:not(#lv-empty), #v-impasto.no-flour .pnext[data-p="lievitazione"], #v-impasto.no-flour #top-alerts{display:none!important}
 .dose-why{margin:10px 0 0}
 .water-hot{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--ink)}
+.fpick{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:var(--sunken);border-radius:14px;padding:10px 12px;margin:0 0 14px}
+.fpick span{font-size:.8rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fpick b{font-size:1rem;flex:1;min-width:0}
+.fp-segs{margin:-4px 0 14px}
+.bplay{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;background:var(--surface)}
+.bplay h4{margin:0 0 2px;font-size:.98rem}
+.bp-t{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 2px}
+.bp-t b{font-family:var(--f-num);font-size:1.35rem}
+.bp-range{width:100%;margin:4px 0 10px;accent-color:var(--accent);height:28px}
+.bp-grid{display:grid;grid-template-columns:62px 1fr;gap:8px 8px;align-items:center;font-size:.8rem;font-weight:700}
+.bp-bar{position:relative;height:30px;border-radius:9px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.bp-lab{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:.68rem;font-weight:700;white-space:nowrap;pointer-events:none}
+.bp-track{position:relative;grid-column:2;height:44px;margin-top:-8px}
+.bp-axis{position:relative;grid-column:2;height:16px;font-size:.66rem;color:var(--muted);font-weight:600}
+.bp-axis span{position:absolute;transform:translateX(-50%)}
+.bp-mk{position:absolute;top:0;bottom:0;width:0;margin-left:-1.5px;border-left:3px solid var(--accent);pointer-events:none;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
+.bp-pill{position:absolute;bottom:0;transform:translateX(-50%);background:var(--accent);color:var(--on-accent);border-radius:999px;padding:3px 10px;font-weight:800;font-size:.8rem;white-space:nowrap}
+.bp-wrap{position:relative}
+.bp-txt{margin:6px 0 0;font-size:.86rem}
+.bp-warn{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);font-size:.86rem}
+#top-alerts[hidden]{display:none!important}
+.bp-lab{font-size:.64rem}
+[hidden]{display:none!important}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -755,7 +778,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 54</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 55</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -767,6 +790,11 @@ body.sheet-open{overflow:hidden}
     <div class="alerts" id="top-alerts" hidden></div>
 
     <div class="card" data-p="impasto">
+      <div class="fpick"><span>Formula</span><b id="fp-name"></b><button type="button" class="linkish" id="fp-change" aria-expanded="false" aria-controls="fp-segs">Cambia</button></div>
+      <div id="fp-segs" class="fp-segs" hidden>
+        <div class="field"><span class="lbl">Pane</span><div class="seg" id="seg-style-pane"></div></div>
+        <div class="field"><span class="lbl">Focacce e pizze</span><div class="seg" id="seg-style-teglia"></div></div>
+      </div>
       <div class="sect-h"><h3>Farine</h3><span class="eyebrow" id="ex-flag">Esempio, cambialo</span></div>
       <div id="flour-rows"></div>
       <div class="btn-row">
@@ -775,12 +803,6 @@ body.sheet-open{overflow:hidden}
       </div>
       <div class="total-line"><span>Farina totale</span><span class="num" id="flour-total">0 g</span></div>
       <div id="mix-box" class="mix-box"></div>
-    </div>
-
-    <div class="card" data-p="impasto">
-      <h3>Cosa vuoi fare</h3>
-      <div class="field"><span class="lbl">Pane</span><div class="seg" id="seg-style-pane"></div></div>
-      <div class="field"><span class="lbl">Focacce e pizze</span><div class="seg" id="seg-style-teglia"></div></div>
       <div id="recipe-info"></div>
       <div class="field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
     </div>
@@ -790,6 +812,7 @@ body.sheet-open{overflow:hidden}
       <div class="field"><span class="lbl">Forno</span><div class="eq" id="eq-oven"></div></div>
       <div class="ovenline" id="oven-line"></div>
       <div class="field" id="crust-field"><span class="lbl">La crosta che vuoi</span><div class="seg crust-seg" id="seg-crust"></div></div>
+      <div id="bake-play" class="bplay"></div>
       <div class="field"><span class="lbl">Impasto</span><div class="eq" id="eq-mixer"></div></div>
       <div class="field fric"><label for="in-dtemp">Impasto misurato a fine lavoro</label><div class="fric-row"><div class="unit" data-u="°C"><input id="in-dtemp" type="text" data-num inputmode="decimal" placeholder="es. 26"></div><button type="button" class="btn" id="fric-save">Taratura</button></div><p class="small muted" id="fric-info"></p></div>
     </div>
@@ -938,6 +961,7 @@ const SOURCES = {
   dis_foc:{t:"Dissapore, Focaccia genovese: ricetta del maestro Giovanni Tesauro", u:"https://www.dissapore.com/ricette/focaccia-genovese-la-ricetta-perfetta/", k:"Rivista"},
   dis_sch:{t:"Dissapore, Schiacciata toscana", u:"https://www.dissapore.com/ricette/schiacciata-toscana/", k:"Rivista"},
   sdg_pez:{t:"Scatti di Gusto, Focaccia romana in planetaria di Luca Pezzetta", u:"https://www.scattidigusto.it/lezioni-di-pizza-la-focaccia-romana-in-planetaria-di-luca-pezzetta/", k:"Rivista"},
+  avpn:{t:"AVPN, Disciplinare internazionale della Verace Pizza Napoletana (2024)", u:"https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ITA.pdf", k:"Disciplinare"},
   sdg_teg:{t:"Scatti di Gusto, Lezioni di pizza: la teglia ad alta idratazione a casa", u:"https://www.scattidigusto.it/2020/05/31/lezioni-di-pizza-la-ricetta-della-teglia-ad-alta-idratazione-a-casa/", k:"Rivista"},
   cap_alba:{t:"Mulino Caputo, scheda prodotto Alba", u:"https://www.mulinocaputo.it/en/products/1kg-white-flour/", k:"Mulino"},
   cap_pzcat:{t:"Mulino Caputo, catalogo farine per pizza (Doppio Zero, Nuvola)", u:"https://www.mulinocaputo.it/en/categoria-prodotto/farina-per-pizza/", k:"Mulino"},
@@ -1153,7 +1177,10 @@ const RECIPES = {
   lingue:{l:"Lingue di pizza", kind:"teglia", H:80, refMid:66.3, salt:2, oil:3, dens:0.55, post:2.5, piece:230, src:null,
     desc:"Stesso impasto della pizza in teglia, diviso in panetti da 200–250 g e steso lungo e stretto (circa 15×40 cm). Ricetta derivata: non ho una fonte specifica per le lingue.",
     extra: F => [["Olio EVO (impasto)", F*0.03, "≈3%"]],
-    bake:"Su pietra o teglia rovesciata ben calda al massimo (250 °C), 8–12 minuti finché il fondo è dorato."}
+    bake:"Su pietra o teglia rovesciata ben calda al massimo (250 °C), 8–12 minuti finché il fondo è dorato."},
+  pizza:{l:"Pizza classica", kind:"teglia", H:62, refMid:68, salt:2.8, oil:0, dens:0.55, post:2.5, piece:250, pieceW:["pizza","pizze"], src:"avpn",
+    desc:"Tonda, in panetti da 250 g (il disciplinare AVPN della pizza napoletana dice 200–280 g, per dischi da 22 a 35 cm). Solo farina, acqua, sale e lievito, senza olio né zucchero. L'acqua al 62% è il massimo del disciplinare (1 litro ogni 1,6–1,8 kg di farina): la scelgo per il forno di casa, che cuoce più piano e asciuga di più. Sale 2,8%, cioè circa 45 g per litro d'acqua (il disciplinare: 40–60 g). Il disciplinare vuole 12–24 ore di lievitazione in tutto: se puoi, scegli \"Domani\" e usa il frigo.",
+    bake:"Pietra refrattaria o teglia rovesciata sul ripiano più basso, forno al massimo (250 °C o più, se il tuo ci arriva): 6–8 minuti, poi 1–2 minuti col grill se la superficie è ancora chiara. Se la mozzarella si asciuga troppo, aggiungila a metà cottura."}
 };
 const isTeglia = () => RECIPES[S.style].kind === "teglia";
 
@@ -1224,9 +1251,13 @@ function segButtons(el, list, key, after){
 function renderStyleSegs(){
   const pane = Object.entries(RECIPES).filter(([k,r]) => r.kind==="pane").map(([k,r]) => [k,r.l]);
   const tegl = Object.entries(RECIPES).filter(([k,r]) => r.kind==="teglia").map(([k,r]) => [k,r.l]);
-  const both = () => { segButtons($("#seg-style-pane"), pane, "style", both); segButtons($("#seg-style-teglia"), tegl, "style", both); };
-  both();
+  const both = init => { segButtons($("#seg-style-pane"), pane, "style", both); segButtons($("#seg-style-teglia"), tegl, "style", both);
+    $("#fp-name").textContent = RECIPES[S.style].l;
+    if (init !== true){ $("#fp-segs").hidden = true; $("#fp-change").setAttribute("aria-expanded", "false"); $("#fp-change").textContent = "Cambia"; } };
+  both(true);
 }
+$("#fp-change").addEventListener("click", () => { const box = $("#fp-segs"), open = box.hidden; box.hidden = !open;
+  $("#fp-change").setAttribute("aria-expanded", String(open)); $("#fp-change").textContent = open ? "Chiudi" : "Cambia"; });
 function markEdited(){ if (S.example){ S.example = false; $("#ex-flag").hidden = true; } save(); }
 
 function flourOptions(sel){
@@ -1432,14 +1463,14 @@ function levDose(lev, P, F){
 
 function renderRecipeInfo(A, H, R){
   const box = $("#recipe-info");
-  $("#pieces-field").hidden = R.kind === "teglia" && S.style !== "lingue";
+  $("#pieces-field").hidden = R.kind === "teglia";
   if (R.kind !== "teglia"){ box.innerHTML = ""; return; }
   const factor = 1 + H/100 + (R.salt||2)/100 + (R.oil||0)/100 + (R.sugar||0)/100 + (R.malt||0)/100 + 0.01;
   const doughNeed = S.panW * S.panL * R.dens * S.panN;
   const flourNeed = Math.round(doughNeed / factor / 10) * 10;
   box.innerHTML = `<div class="rinfo">
     <p>${R.desc}</p>
-    ${S.style === "lingue" ? `<p>Con ${fmt(A.F)} g di farina vengono circa ${Math.max(1, Math.round(A.F*factor/R.piece))} lingue da ${R.piece} g.</p>` : `
+    ${R.piece ? (() => { const nP = Math.max(1, Math.round(A.F*factor/R.piece)), w = (R.pieceW || ["lingua","lingue"]); return `<p>Con ${fmt(A.F)} g di farina vengono ${nP} ${nP > 1 ? w[1] : w[0]} da circa ${fmt(A.F*factor/nP)} g.</p>`; })() : `
     <div class="row3">
       <div class="field"><label for="pan-w">Teglia cm</label><input id="pan-w" type="text" data-num min="10" max="80" inputmode="decimal" value="${S.panW}"></div>
       <div class="field"><label for="pan-l">× cm</label><input id="pan-l" type="text" data-num min="10" max="80" inputmode="decimal" value="${S.panL}"></div>
@@ -1544,6 +1575,8 @@ function compute(){
   const total = A.F + water + salt + yG + starter + extraIn + (PF ? PF.w + PF.y : 0);
   const hold = H >= 70 ? Math.round(A.F * 0.05 / 5) * 5 : 0;
   renderRecipeInfo(A, H, R);
+  $("#fp-name").textContent = R.l;
+  window._bakeMass = teg ? null : total / Math.max(1, S.pieces || 1); renderBake();
 
   /* temperatura dell'acqua (formula DDT) */
   const T = P.T, DDT = 25, fr = fricOf();
@@ -1809,7 +1842,7 @@ function compute(){
     t += PF.h*60;
   }
   if (doAut){ steps.push({t, aut:true, h:`Autolisi (${aut} min)`, p:`Mescola le farine con ${fmt(water - hold)} g di acqua a ${wT} °C${hold?`, tieni da parte ${hold} g`:""}. Copri e lascia riposare senza sale e senza lievito.`, g:"autolisi"}); t += aut; }
-  steps.push({t, h:"Impasto", p:`${doAut?"Aggiungi":"Mescola farine, acqua a "+wT+" °C e"} ${levName}${extraTxt.find(x=>/malto|zucchero/.test(x)) ? " e "+extraTxt.filter(x=>/malto|zucchero/.test(x)).join(", ") : ""}. Lavora ${kneadMin} min, poi il sale (${fmt(salt,1)} g)${hold?" e a filo l'acqua tenuta da parte":""}${extraTxt.find(x=>/olio/.test(x)) ? ", per ultimo l'olio a filo ("+extraTxt.filter(x=>/olio/.test(x)).join(", ")+")" : ""}. ${S.mixer==="planetaria"?"Gancio a velocità bassa, poi media fino a incordatura.":S.mixer==="spirale"?"Spirale: prima velocità 4–5 min finché la farina ha assorbito l'acqua, poi il sale e seconda velocità fino a incordatura (di solito 5–7 min). A fine impasto misura la temperatura: l'obiettivo è 24–26 °C.":S.style==="teglia"||S.style==="lingue"?"Con un cucchiaio o a mano: basta che sia omogeneo, la forza arriva con le pieghe.":"Slap & fold o in ciotola fino a pasta liscia."}`, g: (S.mixer==="planetaria"||S.mixer==="spirale") ? "impasto" : "slap"});
+  steps.push({t, h:"Impasto", p:`${doAut?"Aggiungi":"Mescola farine, acqua a "+wT+" °C e"} ${levName}${extraTxt.find(x=>/malto|zucchero/.test(x)) ? " e "+extraTxt.filter(x=>/malto|zucchero/.test(x)).join(", ") : ""}. Lavora ${kneadMin} min, poi il sale (${fmt(salt,1)} g)${hold?" e a filo l'acqua tenuta da parte":""}${extraTxt.find(x=>/olio/.test(x)) ? ", per ultimo l'olio a filo ("+extraTxt.filter(x=>/olio/.test(x)).join(", ")+")" : ""}. ${S.mixer==="planetaria"?"Gancio a velocità bassa, poi media fino a incordatura.":S.mixer==="spirale"?"Spirale: prima velocità 4–5 min finché la farina ha assorbito l'acqua, poi il sale e seconda velocità fino a incordatura (di solito 5–7 min). A fine impasto misura la temperatura: l'obiettivo è 24–26 °C.":S.style==="teglia"||S.style==="lingue"?"Con un cucchiaio o a mano: basta che sia omogeneo, la forza arriva con le pieghe.":S.style==="pizza"?"A mano sul banco fino a pasta liscia ed elastica che non si attacca alle dita: se dopo 15 minuti non lo è ancora, continua qualche minuto.":"Slap & fold o in ciotola fino a pasta liscia."}`, g: (S.mixer==="planetaria"||S.mixer==="spirale") ? "impasto" : "slap"});
   if (PF) steps[steps.length - 1].p = `Unisci ${PF.name} matur${PF.k === "poolish" ? "o" : "a"}. ` + steps[steps.length - 1].p;
   const yeastT = t;
   t += kneadMin;
@@ -1827,7 +1860,7 @@ function compute(){
     if (A.wholeShare >= 0.3){ n -= 1; why.push(`${fmt(A.wholeShare*100)}% integrale: la crusca strappa la maglia, meglio poche pieghe delicate`); }
     if (A.sh(["farro","mono","antico"]) >= 0.4){ n -= 1; why.push("farro o grani antichi: glutine fragile"); }
     if ((S.mixer === "planetaria" || S.mixer === "spirale") && !teg){ n -= 1; why.push(`impasto in ${S.mixer} già incordato`); }
-    n = clamp(n, teg ? 3 : H >= 70 ? 2 : 1, 5);
+    n = clamp(n, teg && S.style !== "pizza" ? 3 : H >= 70 ? 2 : 1, 5);
     /* le pieghe stanno nella prima metà abbondante della puntata, poi l'impasto deve crescere tranquillo */
     const win = bulkLeft * (teg ? 0.6 : 0.55);
     let gap = clamp(Math.round(win / n / 5) * 5, teg ? 15 : 20, teg ? 30 : 45);
@@ -1844,14 +1877,14 @@ function compute(){
   t = yeastT + Math.max(P.bulk*60, kneadMin + 30);
   const dough = total;
   if (teg){
-    const nPieces = S.style === "lingue" ? Math.max(1, Math.round(dough / R.piece)) : S.panN;
+    const nPieces = R.piece ? Math.max(1, Math.round(dough / R.piece)) : S.panN;
     const each = dough / nPieces;
-    steps.push({t, h:"Staglio", p: "Lo <b>staglio</b> è la divisione dell'impasto in pezzi. " +  S.style==="genovese" ? `Dividi in ${nPieces} ${nPieces>1?"pezzi":"pezzo"} da circa ${fmt(each)} g, adagia nella teglia unta d'olio e allarga appena.` : `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g, arrotonda delicatamente e metti in contenitori unti d'olio e chiusi.`, g:"preforma"});
+    steps.push({t, h:"Staglio", p: "Lo <b>staglio</b> è la divisione dell'impasto in pezzi. " + (S.style==="genovese" ? `Dividi in ${nPieces} ${nPieces>1?"pezzi":"pezzo"} da circa ${fmt(each)} g, adagia nella teglia unta d'olio e allarga appena.` : S.style==="pizza" ? `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g. Arrotonda ognuno stringendolo bene sotto (pirlatura), così la superficie è tesa e liscia. Mettili distanziati in un contenitore o in una cassetta appena unti, chiusi bene perché non facciano la crosta.` : `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g, arrotonda delicatamente e metti in contenitori unti d'olio e chiusi.`), g:"preforma"});
     t += 15;
     if (P.mode === "fridge"){
       steps.push({t, h:`In frigo · ${hm(P.fh)}`, p:`A ${fridgeT()} °C, ben coperto.` + " Qui l'impasto matura: aroma e digeribilità.", g:"appretto", cold:true});
       t += P.fh*60;
-      steps.push({t, h:`Fuori dal frigo · ${hm(P.post)}`, p:"A temperatura ambiente, coperto, finché l'impasto torna morbido e gonfio. Per le teglie questo tempo serve: freddo l'impasto è rigido, si stende male e si strappa, e qui finisce di lievitare. Il pane in cestino invece va in forno direttamente dal frigo.", g:"appretto"});
+      steps.push({t, h:`Fuori dal frigo · ${hm(P.post)}`, p:(S.style === "pizza" ? "I panetti restano chiusi a temperatura ambiente finché tornano morbidi, gonfi e rilassati. Questo tempo serve:" : "A temperatura ambiente, coperto, finché l'impasto torna morbido e gonfio. Per le teglie questo tempo serve:") + " freddo l'impasto è rigido, si stende male e si strappa, e qui finisce di lievitare." + (S.style === "pizza" ? "" : " Il pane in cestino invece va in forno direttamente dal frigo."), g:"appretto"});
       t += P.post*60;
     } else {
       steps.push({t, h:`Lievitazione dei panetti · ${hm(P.app)}`, p:"Coperti, a temperatura ambiente, finché sono gonfi e morbidi.", g:"appretto"});
@@ -1862,13 +1895,14 @@ function compute(){
       schiacciata:"Rovescia in teglia unta, allarga con i polpastrelli, olio in superficie e sale grosso. Ultimo riposo di almeno 1 ora (già nel programma).",
       romana:"Metti il panetto nella teglia con la salamoia, lascia raddoppiare, poi allarga fino ai bordi aiutandoti con la salamoia e lascia raddoppiare di nuovo.",
       teglia:"Rovescia sul banco ben infarinato (semola), allarga con i polpastrelli dal centro verso i bordi senza schiacciare il cornicione, trasferisci nella teglia unta. Riposo 30 minuti.",
-      lingue:"Rovescia ogni panetto sul banco con semola, allarga con i polpastrelli in una lingua lunga e stretta (circa 15×40 cm), trasferisci su carta forno o pala."
+      lingue:"Rovescia ogni panetto sul banco con semola, allarga con i polpastrelli in una lingua lunga e stretta (circa 15×40 cm), trasferisci su carta forno o pala.",
+      pizza:"Un panetto alla volta, sul banco con un velo di farina o semola. Premi con i polpastrelli dal centro verso fuori, lasciando intatto un bordo di 1–2 cm: è il cornicione. Poi allarga a mano fino a 28–32 cm, senza mattarello, che schiaccia l'aria. Condisci e inforna subito."
     }[S.style];
     steps.push({t: t - 20, h:"Stesura", p: stesura + (R.brine ? " " + R.brine(A.F, each) : ""), g: null});
     { const oi = ovenInfo(true); steps.push({t: t - oi.pre - 5, h:"Accendi il forno", p: oi.fire, g:"cottura"});
     steps.push({t, h:"Cottura", p: oi.bake || R.bake, g:"cottura"}); }
     t += S.style === "schiacciata" ? 25 : 15;
-    steps.push({t, h:"Fuori dal forno", p: S.style==="genovese" ? "Spennella con un filo d'olio. Si mangia tiepida." : "Lascia intiepidire su una griglia: il fondo resta croccante.", g:null});
+    steps.push({t, h:"Fuori dal forno", p: S.style==="pizza" ? "Taglia e servi subito. Con più pizze, inforna la successiva appena tiri fuori quella prima: la pietra si riscalda in pochi minuti." : S.style==="genovese" ? "Spennella con un filo d'olio. Si mangia tiepida." : "Lascia intiepidire su una griglia: il fondo resta croccante.", g:null});
   } else {
     steps.push({t, h:"Fine puntata: preformatura", p:"La <b>preformatura</b> è una prima forma tonda e morbida, che serve a far riposare l'impasto prima della forma vera. Il volume è cresciuto di circa metà (con lievito madre fino a +75%), la superficie è bombata, ai bordi si vedono bolle. Arrotonda sul banco poco infarinato. Riposo 20 min.", g:"preforma"});
     t += 20;
@@ -2199,6 +2233,77 @@ function renderEq(){
   $("#oven-line").innerHTML = `<span>Preriscaldo</span><b>${oi.pre} min</b><span>Temperatura</span><b>${oi.temp}</b>${teg ? "" : `<p class="ol-bake">Cottura del pane: <b>${crustBake().line}</b></p>`}${oi.warn ? `<p>${oi.warn}</p>` : ""}`;
   const cf = $("#crust-field"); if (cf){ cf.hidden = teg; $("#seg-crust").innerHTML = CRUSTS.map(([k,l,sub]) => `<button type="button" data-crust="${k}" aria-pressed="${(S.crust||"classica")===k}">${l}<small>${sub}</small></button>`).join(""); }
 }
+/* ===== cottura: prova la temperatura =====
+   Stima mia, tarata sui tempi delle ricette: pane 900 g a 250 °C mollica cotta in ~38 min e crosta scura in 45–50 (King Arthur);
+   focacce e pizze sulla temperatura e i minuti della loro fonte. La crosta colora più in fretta col caldo (circa ×2 ogni 55 °C),
+   la mollica del pane dipende soprattutto da quanto è grosso il pezzo. */
+const BAKE_REF = {genovese:[240,14.5], schiacciata:[200,22.5], romana:[180,11], teglia:[250,12.5], lingue:[250,10], pizza:[250,7]};
+function bakeRange(){
+  const R = RECIPES[S.style], teg = R.kind === "teglia", po = S.oven === "pizza" && (S.style === "pizza" || S.style === "lingue");
+  if (po) return {lo:280, hi:480, def: S.style === "pizza" ? 400 : 325};
+  return {lo:160, hi:280, def: teg ? (BAKE_REF[S.style] || [250])[0] : 250};
+}
+function bakeModel(T, mass){
+  const R = RECIPES[S.style], teg = R.kind === "teglia", st = S.oven === "pietra" ? 0.92 : 1;
+  if (!teg){
+    const m = (mass || 900) * (S.style === "cassetta" ? 1.15 : 1);
+    const crumb = 38 * Math.pow(m/900, 2/3) * (250 - 60) / (T - 60) * st;
+    const c0 = 33 * Math.pow(m/900, 0.5) * Math.exp(-(T - 250)/80) * st;
+    const want = c0 * ({sottile:1.1, classica:1.35, rustica:1.6})[S.crust || "classica"];
+    return {crumb, c0, c1:c0*1.25, c2:c0*1.6, dry:crumb*1.6 + 10, want, rec:Math.max(crumb, want)};
+  }
+  const [Tr, tr] = BAKE_REF[S.style] || [250, 12];
+  const crumb = tr * 0.7 * Math.exp(-(T - Tr)/100) * st, c0 = tr * 0.85 * Math.exp(-(T - Tr)/80) * st;
+  const want = c0 * 1.1;
+  return {crumb, c0, c1:c0*1.25, c2:c0*1.6, dry:crumb*1.5 + 1, want, rec:Math.max(crumb, want)};
+}
+const bkMin = x => x < 3 ? `${Math.round(x*60/5)*5} s` : `${Math.round(x)} min`;
+function renderBake(){
+  const box = $("#bake-play"); if (!box) return;
+  const R = RECIPES[S.style], teg = R.kind === "teglia", rg = bakeRange(), key = S.style + "|" + (S.oven || "casa");
+  const T = S.bakeT && S.bakeT.k === key ? clamp(S.bakeT.t, rg.lo, rg.hi) : rg.def;
+  box.innerHTML = `<h4>Prova la temperatura</h4>
+    <p class="small muted" style="margin:0">Sposta il cursore e guarda come cambiano crosta, mollica e minuti per ${teg ? "la " + R.l.toLowerCase() : "il tuo pane"}${S.oven === "pietra" ? " con la pietra" : ""}.</p>
+    <div class="bp-t"><span class="small muted">Forno</span><b id="bk-tv">${T} °C</b></div>
+    <input class="bp-range" id="bk-t" type="range" min="${rg.lo}" max="${rg.hi}" step="5" value="${T}" aria-label="Temperatura del forno">
+    <div id="bp-out"></div>`;
+  const r = $("#bk-t");
+  r.oninput = () => { S.bakeT = {k:key, t:+r.value}; $("#bk-tv").textContent = r.value + " °C"; drawBake(+r.value); };
+  r.onchange = () => save();
+  drawBake(T);
+}
+function drawBake(T){
+  const out = $("#bp-out"); if (!out) return;
+  const R = RECIPES[S.style], teg = R.kind === "teglia", rg = bakeRange();
+  const mass = window._bakeMass, M = bakeModel(T, mass);
+  const end = Math.max(M.rec * 1.45, M.c2 * 1.2, M.crumb * 1.35, M.dry * 1.05);
+  const pc = x => clamp(x / end * 100, 0, 100);
+  const step = [0.5,1,2,5,10,15,20,30].find(s => end / s <= 6) || 30;
+  const ticks = []; for (let x = step; x < end * 0.97; x += step) ticks.push(x);
+  const crustG = `linear-gradient(90deg,#F2E6C9 0%,#EFDDB4 ${pc(M.c0*0.8)}%,#D9A45A ${pc(M.c0)}%,#A8642C ${pc(M.c1)}%,#6A3B1B ${pc(M.c2)}%,#2E1B10 ${pc(M.c2*1.25)}%)`;
+  const crumbG = `linear-gradient(90deg,#CFC8BB 0%,#D6CFC2 ${pc(M.crumb*0.92)}%,#F4E9D2 ${pc(M.crumb)}%,#F4E9D2 ${pc(M.dry*0.92)}%,#C8B28A ${pc(M.dry)}%,#B39A70 100%)`;
+  const lab = (a, b, txt, dark) => { const w = pc(b) - pc(a); return w < 12 ? "" : `<span class="bp-lab" style="left:${(pc(a)+pc(b))/2}%;color:${dark ? "#FFF6E8" : "#3A2A1A"}">${txt}</span>`; };
+  const crustL = lab(0, M.c0, "chiara") + lab(M.c0, M.c1, "dorata") + lab(M.c1, M.c2, "scura", true) + lab(M.c2, end, "troppo scura", true);
+  const crumbL = lab(0, M.crumb, "cruda") + lab(M.crumb, M.dry, "cotta") + lab(M.dry, end, "secca");
+  const tooHot = M.crumb > M.c2, tooCold = M.rec > M.dry;
+  const crustName = teg ? "" : ({sottile:"sottile", classica:"classica", rustica:"spessa"})[S.crust || "classica"];
+  const what = teg ? R.l.toLowerCase() : `pane da ${fmt(mass || 900)} g`;
+  const txt = teg
+    ? `A ${T} °C cuoce in circa <b>${bkMin(M.rec)}</b>: fondo e bordi dorati da ${bkMin(M.c0)}, scuri da ${bkMin(M.c1)}.`
+    : `A ${T} °C, ${what}: la mollica è cotta dopo circa ${bkMin(M.crumb)}, la crosta è dorata da ${bkMin(M.c0)} e scura da ${bkMin(M.c1)}. Per la crosta ${crustName} sforna verso i <b>${bkMin(M.rec)}</b>.`;
+  const warn = tooHot ? `<p class="bp-warn"><b>Troppo caldo per questo pezzo.</b> La crosta diventa troppo scura prima che la mollica sia cotta. Abbassa il forno${teg ? "" : " o copri il pane con un foglio di alluminio nell'ultima parte"}.</p>`
+    : tooCold ? `<p class="bp-warn"><b>Troppo freddo.</b> Prima che la crosta prenda colore, l'interno si asciuga. Alza il forno.</p>` : "";
+  out.innerHTML = `<div class="bp-wrap"><div class="bp-grid">
+      <span></span><div class="bp-axis">${ticks.map(x => `<span style="left:${pc(x)}%">${step < 1 ? Math.round(x*60) + "s" : x + "'"}</span>`).join("")}</div>
+      <span>Crosta</span><div class="bp-bar" style="background:${crustG}">${crustL}<i class="bp-mk" style="left:${pc(M.rec)}%"></i></div>
+      <span>Mollica</span><div class="bp-bar" style="background:${crumbG}">${crumbL}<i class="bp-mk" style="left:${pc(M.rec)}%"></i></div>
+      <div class="bp-track"><i class="bp-mk" style="left:${pc(M.rec)}%;bottom:12px"></i><span class="bp-pill" style="left:${clamp(pc(M.rec), 9, 91)}%">${bkMin(M.rec)}</span></div>
+    </div></div>
+    <p class="bp-txt">${txt}</p>${warn}
+    ${T !== rg.def ? `<p style="margin:8px 0 0"><button type="button" class="linkish" id="bk-def">Torna a ${rg.def} °C</button></p>` : ""}
+    <p class="small muted" style="margin:8px 0 0">È una mia stima, tarata sui tempi delle ricette${teg ? (R.src ? " e della loro fonte" : "") : " e su King Arthur (pane da 900 g a 250 °C: 45–50 minuti)"}${S.style === "pizza" && S.oven === "pizza" ? "; per il forno da pizza il disciplinare AVPN dice 60–90 secondi" : ""}. Conta il colore${teg ? "" : " e, per il pane, 96–98 °C al cuore"}.</p>`;
+  const d = $("#bk-def"); if (d) d.onclick = () => { S.bakeT = null; save(); renderBake(); };
+}
 /* ===== crosta: cambia tempi e modo di cottura del pane ===== */
 const CRUSTS = [["sottile","Sottile","croccante, dorata"],["classica","Classica","scura, croccante"],["rustica","Spessa","rustica, molto scura"]];
 function crustBake(){
@@ -2307,6 +2412,7 @@ function ovenInfo(teg){
   const ov = S.oven || "casa";
   if (ov === "pietra") return {pre:60, temp:"250 °C", fire:"Al massimo (250 °C) con la pietra refrattaria sul ripiano più basso, per almeno 60 minuti: la pietra ci mette più del forno a scaldarsi."};
   if (ov === "pizza"){
+    if (S.style === "pizza") return {pre:40, temp:"380–430 °C", fire:"Accendi il forno da pizza e porta la platea a 380–430 °C (controlla con un termometro a infrarossi). Un forno a legna grande ci mette di più: segui le sue istruzioni.", bake:"Nel forno da pizza con la platea a 380–430 °C: 60–90 secondi, come dice il disciplinare AVPN. Gira la pizza con la pala a metà, perché il lato verso la fiamma cuoce prima."};
     if (S.style === "lingue") return {pre:30, temp:"300–350 °C", fire:"Accendi il forno da pizza e porta la pietra a 300–350 °C (20–30 minuti; controlla con un termometro a infrarossi).", bake:"Nel forno da pizza a 300–350 °C: 3–5 minuti, girando la lingua a metà con la pala."};
     return {pre:teg ? 45 : 50, temp:"250 °C", warn: teg ? "Per la teglia serve il forno di casa: il forno da pizza è troppo basso e troppo caldo per una teglia." : "Il forno da pizza è troppo caldo per il pane: per la cottura uso il forno di casa.",
       fire: teg ? "Il forno di casa al massimo con la teglia o la pietra dentro, per almeno 45 minuti." : "Il forno di casa al massimo (250 °C), con pentola di ghisa o pietra dentro, per almeno 45 minuti."};
@@ -2738,7 +2844,7 @@ function renderDiary(){
 /* ===== home ===== */
 const FORMULAS = [
   ["pagnotta","crosta e alveoli","peach"],["filone","lungo e croccante","wheat"],["ciabatta","molto idratata","sand"],["cassetta","morbido, a fette","sky"],
-  ["genovese","bassa e unta","olive"],["schiacciata","sottile e croccante","wheat"],["romana","alta e morbida","peach"],["teglia","alveoli grandi","tomato"],["lingue","stese lunghe","sand"]
+  ["genovese","bassa e unta","olive"],["schiacciata","sottile e croccante","wheat"],["romana","alta e morbida","peach"],["teglia","alveoli grandi","tomato"],["lingue","stese lunghe","sand"],["pizza","tonda, in panetti","olive"]
 ];
 function formulaSvg(k){
   const crust = `<path d="M24 90 C24 50 48 34 80 34 C112 34 136 50 136 90 Q80 100 24 90Z" fill="url(#hp-crust)"/>`;
@@ -2753,6 +2859,7 @@ function formulaSvg(k){
     schiacciata: pan("url(#hp-foc)") + `<g fill="#FFF8EA"><circle cx="44" cy="58" r="2"/><circle cx="70" cy="74" r="2"/><circle cx="98" cy="60" r="2"/><circle cx="120" cy="78" r="2"/><circle cx="58" cy="82" r="1.6"/></g><path d="M30 68 q50 -14 100 4" stroke="#B87420" stroke-width="2" fill="none" opacity=".4"/>`,
     romana: pan("url(#hp-foc)") + `<g fill="#B87420" opacity=".45"><circle cx="44" cy="60" r="5"/><circle cx="76" cy="58" r="5"/><circle cx="110" cy="62" r="5"/><circle cx="58" cy="80" r="5"/><circle cx="96" cy="80" r="5"/></g><g stroke="#3F7A3A" stroke-width="2.5" stroke-linecap="round"><path d="M64 70 l12 -5"/><path d="M98 70 l10 5"/></g>`,
     teglia: pan("#E3A863") + `<rect x="28" y="47" width="104" height="40" rx="5" fill="#C8361F"/><g fill="#FFF8EA"><circle cx="46" cy="58" r="7"/><circle cx="84" cy="70" r="8"/><circle cx="116" cy="56" r="6"/><circle cx="62" cy="78" r="5"/></g><g fill="#3F7A3A"><ellipse cx="70" cy="56" rx="5" ry="3"/><ellipse cx="104" cy="76" rx="5" ry="3"/></g>`,
+    pizza: shadow(62,98) + `<circle cx="80" cy="66" r="44" fill="url(#hp-ciab)"/><circle cx="80" cy="66" r="35" fill="#C8361F" opacity=".9"/><g fill="#FFF8EA"><ellipse cx="66" cy="56" rx="9" ry="7"/><ellipse cx="96" cy="62" rx="8" ry="6.5"/><ellipse cx="74" cy="84" rx="9" ry="6"/><ellipse cx="98" cy="84" rx="6" ry="5"/></g><g fill="#3E7A2C"><path d="M80 66 q7 -9 14 -2 q-7 9 -14 2Z"/><path d="M60 74 q4 -10 13 -6 q-4 10 -13 6Z"/></g>`,
     lingue: shadow(66,94) + `<path d="M14 82 Q12 66 30 64 L134 58 Q150 60 148 76 Q80 92 14 82Z" fill="url(#hp-ciab)"/><path d="M28 74 L136 66" stroke="#C8361F" stroke-width="7" stroke-linecap="round" opacity=".85"/><g fill="#FFF8EA"><circle cx="50" cy="72" r="4"/><circle cx="92" cy="69" r="4"/><circle cx="120" cy="67" r="3.5"/></g>`
   };
   return `<svg viewBox="0 0 160 120" aria-hidden="true">${map[k] || map.pagnotta}</svg>`;
