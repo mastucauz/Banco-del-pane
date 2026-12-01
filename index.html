@@ -730,6 +730,19 @@ body.sheet-open{overflow:hidden}
 #top-alerts[hidden]{display:none!important}
 .bp-lab{font-size:.64rem}
 [hidden]{display:none!important}
+.bp-rec-box{margin:10px 0 2px;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:.88rem}
+.bp-rwrap{position:relative;padding-bottom:30px}
+.bp-rwrap .bp-range{margin-bottom:0}
+.bp-rtick{position:absolute;top:30px;transform:translateX(-50%);font-size:.68rem;font-weight:700;color:var(--accent);white-space:nowrap;pointer-events:none;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.bp-rtick i{display:block;width:2px;height:7px;background:var(--accent);border-radius:1px;margin-bottom:2px}
+.bp-min{margin:6px 0 0;font-size:.86rem}
+.bp-off{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--sunken);font-size:.86rem}
+.bp-lim{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.bp-lim>div{border-radius:12px;padding:8px 10px;background:var(--sunken);display:flex;flex-direction:column;gap:1px}
+.bp-lim span{font-size:.74rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.bp-lim b{font-family:var(--f-num);font-size:1.2rem}
+.bp-lim small{font-size:.74rem;color:var(--muted)}
+.bp-lim .hot{background:var(--warn-bg)}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -778,7 +791,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 55</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 56</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1576,7 +1589,7 @@ function compute(){
   const hold = H >= 70 ? Math.round(A.F * 0.05 / 5) * 5 : 0;
   renderRecipeInfo(A, H, R);
   $("#fp-name").textContent = R.l;
-  window._bakeMass = teg ? null : total / Math.max(1, S.pieces || 1); renderBake();
+  window._bakeMass = teg ? null : total / Math.max(1, S.pieces || 1); renderEq(); renderBake();
 
   /* temperatura dell'acqua (formula DDT) */
   const T = P.T, DDT = 25, fr = fricOf();
@@ -2245,17 +2258,18 @@ function bakeRange(){
 }
 function bakeModel(T, mass){
   const R = RECIPES[S.style], teg = R.kind === "teglia", st = S.oven === "pietra" ? 0.92 : 1;
+  const pot = !teg && S.oven !== "pietra", cs = teg ? st : (pot ? 1 : 0.9), ms = teg ? st : (pot ? 1 : 0.95);
   if (!teg){
     const m = (mass || 900) * (S.style === "cassetta" ? 1.15 : 1);
-    const crumb = 38 * Math.pow(m/900, 2/3) * (250 - 60) / (T - 60) * st;
-    const c0 = 33 * Math.pow(m/900, 0.5) * Math.exp(-(T - 250)/80) * st;
+    const crumb = 38 * Math.pow(m/900, 2/3) * (250 - 60) / (T - 60) * ms;
+    const c0 = 33 * Math.pow(m/900, 0.5) * Math.exp(-(T - 250)/80) * cs;
     const want = c0 * ({sottile:1.1, classica:1.35, rustica:1.6})[S.crust || "classica"];
-    return {crumb, c0, c1:c0*1.25, c2:c0*1.6, dry:crumb*1.6 + 10, want, rec:Math.max(crumb, want)};
+    return {crumb, c0, c1:c0*1.25, c2:c0*1.6, dry:crumb*1.6 + 10, want, rec:Math.max(crumb * 1.05, want)};
   }
   const [Tr, tr] = BAKE_REF[S.style] || [250, 12];
   const crumb = tr * 0.7 * Math.exp(-(T - Tr)/100) * st, c0 = tr * 0.85 * Math.exp(-(T - Tr)/80) * st;
   const want = c0 * 1.1;
-  return {crumb, c0, c1:c0*1.25, c2:c0*1.6, dry:crumb*1.5 + 1, want, rec:Math.max(crumb, want)};
+  return {crumb, c0, c1:c0*1.25, c2:c0*1.6, dry:crumb*1.5 + 1, want, rec:Math.max(crumb * 1.05, want)};
 }
 const bkMin = x => x < 3 ? `${Math.round(x*60/5)*5} s` : `${Math.round(x)} min`;
 function renderBake(){
@@ -2263,12 +2277,15 @@ function renderBake(){
   const R = RECIPES[S.style], teg = R.kind === "teglia", rg = bakeRange(), key = S.style + "|" + (S.oven || "casa");
   const T = S.bakeT && S.bakeT.k === key ? clamp(S.bakeT.t, rg.lo, rg.hi) : rg.def;
   box.innerHTML = `<h4>Prova la temperatura</h4>
-    <p class="small muted" style="margin:0">Sposta il cursore e guarda come cambiano crosta, mollica e minuti per ${teg ? "la " + R.l.toLowerCase() : "il tuo pane"}${S.oven === "pietra" ? " con la pietra" : ""}.</p>
-    <div class="bp-t"><span class="small muted">Forno</span><b id="bk-tv">${T} °C</b></div>
-    <input class="bp-range" id="bk-t" type="range" min="${rg.lo}" max="${rg.hi}" step="5" value="${T}" aria-label="Temperatura del forno">
+    <p class="small muted" style="margin:0">Sposta il cursore e guarda come cambiano crosta, mollica e minuti per ${teg ? "la " + R.l.toLowerCase() : "il tuo pane"}. ${teg ? (S.oven === "pietra" ? "Calcolo con la pietra." : "") : S.oven === "pietra" ? "Calcolo <b>su pietra con vapore</b>: la crosta colora prima che nella pentola." : "Calcolo <b>nella pentola di ghisa</b>: 20 minuti chiusa (la crosta resta chiara), poi aperta. Per la cottura su pietra scegli \"Forno con pietra\" qui sopra."}</p>
+    <div class="bp-rec-box">Consigliata per ${teg ? "la " + R.l.toLowerCase() : "questo pane"}: <b>${rg.def} °C</b>${teg ? "" : ` (crosta ${({sottile:"sottile",classica:"classica",rustica:"spessa"})[S.crust || "classica"]})`}. È quella usata negli orari.</div>
+    <div class="bp-t"><span class="small muted">Prova un'altra temperatura</span><b id="bk-tv">${T} °C</b></div>
+    <div class="bp-rwrap"><input class="bp-range" id="bk-t" type="range" min="${rg.lo}" max="${rg.hi}" step="5" value="${T}" aria-label="Temperatura del forno">
+      <span class="bp-rtick" style="left:calc(${(rg.def - rg.lo)/(rg.hi - rg.lo)*100}% + ${(0.5 - (rg.def - rg.lo)/(rg.hi - rg.lo))*24}px)"><i></i>consigliata</span></div>
     <div id="bp-out"></div>`;
   const r = $("#bk-t");
-  r.oninput = () => { S.bakeT = {k:key, t:+r.value}; $("#bk-tv").textContent = r.value + " °C"; drawBake(+r.value); };
+  /* il cursore "si aggancia" alla consigliata quando ci passi vicino */
+  r.oninput = () => { let v = +r.value; if (Math.abs(v - rg.def) <= 5) { v = rg.def; r.value = v; } S.bakeT = {k:key, t:v}; $("#bk-tv").textContent = v + " °C"; drawBake(v); };
   r.onchange = () => save();
   drawBake(T);
 }
@@ -2282,15 +2299,15 @@ function drawBake(T){
   const ticks = []; for (let x = step; x < end * 0.97; x += step) ticks.push(x);
   const crustG = `linear-gradient(90deg,#F2E6C9 0%,#EFDDB4 ${pc(M.c0*0.8)}%,#D9A45A ${pc(M.c0)}%,#A8642C ${pc(M.c1)}%,#6A3B1B ${pc(M.c2)}%,#2E1B10 ${pc(M.c2*1.25)}%)`;
   const crumbG = `linear-gradient(90deg,#CFC8BB 0%,#D6CFC2 ${pc(M.crumb*0.92)}%,#F4E9D2 ${pc(M.crumb)}%,#F4E9D2 ${pc(M.dry*0.92)}%,#C8B28A ${pc(M.dry)}%,#B39A70 100%)`;
-  const lab = (a, b, txt, dark) => { const w = pc(b) - pc(a); return w < 12 ? "" : `<span class="bp-lab" style="left:${(pc(a)+pc(b))/2}%;color:${dark ? "#FFF6E8" : "#3A2A1A"}">${txt}</span>`; };
-  const crustL = lab(0, M.c0, "chiara") + lab(M.c0, M.c1, "dorata") + lab(M.c1, M.c2, "scura", true) + lab(M.c2, end, "troppo scura", true);
+  const lab = (a, b, txt, dark) => { const w = pc(b) - pc(a); return w < txt.length * 2.3 + 2 ? "" : `<span class="bp-lab" style="left:${(pc(a)+pc(b))/2}%;color:${dark ? "#FFF6E8" : "#3A2A1A"}">${txt}</span>`; };
+  const crustL = lab(0, M.c0, "chiara") + lab(M.c0, M.c1, "dorata") + lab(M.c1, M.c2, "scura", true) + lab(M.c2, end, "bruciata", true);
   const crumbL = lab(0, M.crumb, "cruda") + lab(M.crumb, M.dry, "cotta") + lab(M.dry, end, "secca");
   const tooHot = M.crumb > M.c2, tooCold = M.rec > M.dry;
   const crustName = teg ? "" : ({sottile:"sottile", classica:"classica", rustica:"spessa"})[S.crust || "classica"];
   const what = teg ? R.l.toLowerCase() : `pane da ${fmt(mass || 900)} g`;
   const txt = teg
     ? `A ${T} °C cuoce in circa <b>${bkMin(M.rec)}</b>: fondo e bordi dorati da ${bkMin(M.c0)}, scuri da ${bkMin(M.c1)}.`
-    : `A ${T} °C, ${what}: la mollica è cotta dopo circa ${bkMin(M.crumb)}, la crosta è dorata da ${bkMin(M.c0)} e scura da ${bkMin(M.c1)}. Per la crosta ${crustName} sforna verso i <b>${bkMin(M.rec)}</b>.`;
+    : `A ${T} °C, ${what}: la mollica è cotta dopo circa ${bkMin(M.crumb * 1.05)}, la crosta è dorata da ${bkMin(M.c0)} e scura da ${bkMin(M.c1)}. Per la crosta ${crustName} sforna verso i <b>${bkMin(M.rec)}</b>.`;
   const warn = tooHot ? `<p class="bp-warn"><b>Troppo caldo per questo pezzo.</b> La crosta diventa troppo scura prima che la mollica sia cotta. Abbassa il forno${teg ? "" : " o copri il pane con un foglio di alluminio nell'ultima parte"}.</p>`
     : tooCold ? `<p class="bp-warn"><b>Troppo freddo.</b> Prima che la crosta prenda colore, l'interno si asciuga. Alza il forno.</p>` : "";
   out.innerHTML = `<div class="bp-wrap"><div class="bp-grid">
@@ -2299,14 +2316,16 @@ function drawBake(T){
       <span>Mollica</span><div class="bp-bar" style="background:${crumbG}">${crumbL}<i class="bp-mk" style="left:${pc(M.rec)}%"></i></div>
       <div class="bp-track"><i class="bp-mk" style="left:${pc(M.rec)}%;bottom:12px"></i><span class="bp-pill" style="left:${clamp(pc(M.rec), 9, 91)}%">${bkMin(M.rec)}</span></div>
     </div></div>
-    <p class="bp-txt">${txt}</p>${warn}
-    ${T !== rg.def ? `<p style="margin:8px 0 0"><button type="button" class="linkish" id="bk-def">Torna a ${rg.def} °C</button></p>` : ""}
+    <p class="bp-txt">${txt}</p>
+    <div class="bp-lim"><div><span>Mai prima di</span><b>${bkMin(M.crumb * 1.05)}</b><small>prima la mollica è cruda</small></div><div class="hot"><span>Mai oltre</span><b>${bkMin(Math.max(M.c2, M.crumb * 1.05))}</b><small>dopo la crosta brucia</small></div></div>
+    ${teg ? "" : `<p class="small" style="margin:6px 0 0">Se hai un termometro: al cuore 96–98 °C vuol dire cotto.</p>`}${warn}
+    ${T !== rg.def ? `<p class="bp-off">Stai provando ${T} °C, non la consigliata. Gli orari dell'app restano calcolati a ${rg.def} °C. <button type="button" class="linkish" id="bk-def">Torna a ${rg.def} °C</button></p>` : ""}
     <p class="small muted" style="margin:8px 0 0">È una mia stima, tarata sui tempi delle ricette${teg ? (R.src ? " e della loro fonte" : "") : " e su King Arthur (pane da 900 g a 250 °C: 45–50 minuti)"}${S.style === "pizza" && S.oven === "pizza" ? "; per il forno da pizza il disciplinare AVPN dice 60–90 secondi" : ""}. Conta il colore${teg ? "" : " e, per il pane, 96–98 °C al cuore"}.</p>`;
   const d = $("#bk-def"); if (d) d.onclick = () => { S.bakeT = null; save(); renderBake(); };
 }
 /* ===== crosta: cambia tempi e modo di cottura del pane ===== */
 const CRUSTS = [["sottile","Sottile","croccante, dorata"],["classica","Classica","scura, croccante"],["rustica","Spessa","rustica, molto scura"]];
-function crustBake(){
+function crustBase(){
   const c = S.crust || "classica", stone = S.oven === "pietra";
   const steam = stone ? "con vapore (una teglia con acqua bollente sul fondo del forno)" : "nella pentola di ghisa chiusa";
   const off = stone ? "togli la teglia d'acqua" : "togli il coperchio";
@@ -2315,6 +2334,19 @@ function crustBake(){
   if (c === "sottile") return {min:40, line:"35–40 min", txt: head + `20 min a 250 °C ${steam}, poi ${off} e altri 15–20 min, finché è dorato. Sforna appena ha preso colore: meno resta in forno, più la crosta resta sottile e croccante.` + tail};
   if (c === "rustica") return {min:60, line:"50–55 min + 10 a forno spento", txt: head + `20 min a 250 °C ${steam}, poi ${off}, abbassa a 230 °C e cuoci altri 30–35 min, finché la crosta è molto scura. Poi spegni e lascia il pane 10 min con lo sportello socchiuso: la crosta si asciuga, diventa spessa e resta croccante a lungo.` + tail};
   return {min:45, line:"45–50 min", txt: head + `Circa 20 min ${steam}, poi ${off} e cuoci finché la crosta è ben scura: in tutto 45–50 min a 250 °C secondo King Arthur.` + tail};
+}
+/* pane più grosso dei 900 g di riferimento: allungo la cottura, così l'interno non resta crudo (stessa stima del grafico) */
+function crustBake(){
+  const b = crustBase(), m = window._bakeMass;
+  if (!m) return b;
+  const baseLo = +(b.line.match(/^(\d+)/) || [0, 0])[1];
+  const lo = Math.max(22, Math.round(bakeModel(250, m).rec)), extra = lo - baseLo;
+  if (Math.abs(extra) < 3) return b;
+  const line = b.line.replace(/(\d+)–(\d+) min/, () => `${lo}–${lo + 5} min`);
+  const note = extra > 0
+    ? `<b>Il tuo pane pesa circa ${fmt(m)} g, più dei 900 g dei tempi di riferimento: in tutto ${lo}–${lo + 5} minuti, non meno di ${lo}</b> (se la crosta è già scura, abbassa a 220 °C o coprila con un foglio di alluminio).`
+    : `<b>Con ${fmt(m)} g ${m < 900 ? "per pezzo " : ""}${S.oven === "pietra" ? "su pietra " : ""}cuoce prima: in tutto ${lo}–${lo + 5} minuti.</b> Guarda il colore dai ${lo - 5} minuti.`;
+  return {min: Math.max(25, b.min + extra), line, txt: b.txt.replace(/ È cotto quando/, " " + note + " È cotto quando")};
 }
 $("#seg-crust").addEventListener("click", e => { const b = e.target.closest("[data-crust]"); if (!b) return; S.crust = b.dataset.crust; markEdited(); compute(); });
 
