@@ -6,32 +6,32 @@
 <style>
 /* Layout: app a schede con barra in basso (stile telefono), colonna unica max 720px, schede "banco" per i risultati */
 :root{
-  --bg:#F4ECDF; --surface:#FFFBF4; --sunken:#EFE3D0; --ink:#2A1C12; --muted:#7B6654; --line:#E5D5BE;
-  --accent:#A8461A; --accent-soft:#F7DFCB; --on-accent:#FFF8F0;
+  --bg:#EEF1E6; --surface:#FBFCF7; --sunken:#E3E9D8; --ink:#1B2616; --muted:#5F6E58; --line:#D3DCC6;
+  --accent:#3E6B2C; --accent-soft:#DCEAD0; --on-accent:#F6FBF1;
   --crust:#C2621F; --crust-soft:#F9E4D2;
   --warn:#8A5300; --warn-bg:#FBEFD6; --bad:#9B2C1F; --bad-bg:#F9E1DC; --good:#2E6A39; --good-bg:#DFF0E1;
   --dough:#EEDFC2; --dough-line:#B49B6C; --dough-shade:#DCC69C; --bowl:#7D838C; --hand:#F2CFB0; --hand-line:#A87B5A;
-  --hero-a:#3B2415; --hero-b:#8E3B14;
+  --hero-a:#1E3315; --hero-b:#4C7A33;
   --f-display:"Fraunces", Georgia, "Times New Roman", serif;
   --f-body:"Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
   --f-num:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --r:24px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#140E0A; --surface:#1F1712; --sunken:#2A2019; --ink:#F4E8D9; --muted:#BBA48F; --line:#3A2B20;
-  --accent:#F08A4B; --accent-soft:#3B2316; --on-accent:#1A0F08;
+  --bg:#0D120B; --surface:#161E13; --sunken:#1F2A1B; --ink:#E9F0E2; --muted:#A3B39A; --line:#2C3A26;
+  --accent:#8FCB6B; --accent-soft:#22361A; --on-accent:#0C1608;
   --crust:#F2A066; --crust-soft:#3A2617;
   --warn:#EBB65B; --warn-bg:#2F2613; --bad:#F08A7A; --bad-bg:#371B17; --good:#8FD19B; --good-bg:#17301C;
   --dough:#5A4E3A; --dough-line:#A88F63; --dough-shade:#463C2C; --bowl:#8F959E; --hand:#C99B7A; --hand-line:#7A5640;
-  --hero-a:#2A180E; --hero-b:#7A3210;
+  --hero-a:#13210E; --hero-b:#3A6127;
   color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#140E0A; --surface:#1F1712; --sunken:#2A2019; --ink:#F4E8D9; --muted:#BBA48F; --line:#3A2B20;
-  --accent:#F08A4B; --accent-soft:#3B2316; --on-accent:#1A0F08;
+  --bg:#0D120B; --surface:#161E13; --sunken:#1F2A1B; --ink:#E9F0E2; --muted:#A3B39A; --line:#2C3A26;
+  --accent:#8FCB6B; --accent-soft:#22361A; --on-accent:#0C1608;
   --crust:#F2A066; --crust-soft:#3A2617;
   --warn:#EBB65B; --warn-bg:#2F2613; --bad:#F08A7A; --bad-bg:#371B17; --good:#8FD19B; --good-bg:#17301C;
   --dough:#5A4E3A; --dough-line:#A88F63; --dough-shade:#463C2C; --bowl:#8F959E; --hand:#C99B7A; --hand-line:#7A5640;
-  --hero-a:#2A180E; --hero-b:#7A3210;
+  --hero-a:#13210E; --hero-b:#3A6127;
   color-scheme:dark }
 *{box-sizing:border-box}
 html,body{background:var(--bg)}
@@ -702,6 +702,9 @@ body.sheet-open{overflow:hidden}
 .fwin span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .fwin b{font-size:1.05rem}
 .fwin small{font-size:.75rem;color:var(--muted)}
+#lv-empty{display:none}
+#v-impasto.no-flour[data-pane="lievitazione"] #lv-empty{display:block}
+#v-impasto.no-flour .card[data-p="lievitazione"]:not(#lv-empty), #v-impasto.no-flour .pnext[data-p="lievitazione"], #v-impasto.no-flour #top-alerts{display:none!important}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -750,7 +753,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 52</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 53</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -789,6 +792,7 @@ body.sheet-open{overflow:hidden}
       <div class="field fric"><label for="in-dtemp">Impasto misurato a fine lavoro</label><div class="fric-row"><div class="unit" data-u="°C"><input id="in-dtemp" type="text" data-num inputmode="decimal" placeholder="es. 26"></div><button type="button" class="btn" id="fric-save">Taratura</button></div><p class="small muted" id="fric-info"></p></div>
     </div>
 
+    <div class="card" id="lv-empty" data-p="lievitazione"></div>
     <div class="card" data-p="lievitazione">
       <h3>Lievito e tempi</h3>
       <div class="field"><span class="lbl">Lievito</span><div class="seg lev-seg" id="seg-lev"></div></div>
@@ -1160,8 +1164,10 @@ const DEFAULT = {
 };
 let S = Object.assign({}, DEFAULT, store.get("bdp_state", {}));
 if (!RECIPES[S.style]) S.style = "pagnotta";
+/* farine: l'esempio solo al primo avvio. Se le hai tolte tutte, restano tolte anche riaprendo l'app */
+const hadRows = Array.isArray(S.rows);
 S.rows = (S.rows || []).filter(r => flourById(r.id));
-if (!S.rows.length) S.rows = DEFAULT.rows.map(r => ({...r}));
+if (!hadRows) S.rows = DEFAULT.rows.map(r => ({...r}));
 const save = () => store.set("bdp_state", S);
 
 const LEVELS = [["principiante","Principiante",-4],["intermedio","Intermedio",0],["esperto","Esperto",4]];
@@ -1232,7 +1238,7 @@ function renderRows(){
     <div class="flour-row" style="--dot:${(flourById(r.id) && SACK[flourById(r.id).c]) || "#ddd"}">
       <select aria-label="Farina ${i+1}" data-i="${i}" class="r-f">${flourOptions(r.id)}</select>
       <div class="unit" data-u="g"><input type="text" data-num class="r-g" data-i="${i}" min="0" step="10" inputmode="decimal" value="${r.g}" aria-label="Grammi farina ${i+1}"></div>
-      <button class="icon-btn r-x" data-i="${i}" type="button" aria-label="Togli farina" ${S.rows.length<2?"disabled":""}>${ICON.x}</button>
+      <button class="icon-btn r-x" data-i="${i}" type="button" aria-label="Togli farina">${ICON.x}</button>
     </div>`).join("");
 }
 $("#flour-rows").addEventListener("change", e => {
@@ -1244,11 +1250,19 @@ $("#flour-rows").addEventListener("input", e => {
   if (e.target.classList.contains("r-g")) { S.rows[i].g = Math.max(0, numIn(e.target.value) || 0); markEdited(); compute(); }
 });
 $("#flour-rows").addEventListener("click", e => {
-  const b = e.target.closest(".r-x"); if (!b || S.rows.length < 2) return;
+  const b = e.target.closest(".r-x"); if (!b) return;
   S.rows.splice(+b.dataset.i, 1); markEdited(); renderRows(); compute();
 });
 $("#add-flour").onclick = () => { S.rows.push({id:"cap-manitoba", g:100}); markEdited(); renderRows(); compute(); };
-$("#go-custom").onclick = () => { go("farine"); setTimeout(()=>$("#custom-card").scrollIntoView({behavior:"smooth"}), 50); $("#c-name").focus({preventScroll:true}); };
+/* porta al modulo "aggiungi la tua farina": aspetta che la pagina Farine sia disegnata, poi scorre fino all'inizio del modulo
+   (senza aprire la tastiera, che su iPhone accorcia lo schermo e fermava lo scorrimento a metà) */
+function goCustom(){
+  go("farine");
+  const to = smooth => { const el = $("#custom-card"); if (!el) return; const y = el.getBoundingClientRect().top + scrollY - 12; window.scrollTo({top: y, behavior: smooth ? "smooth" : "auto"}); };
+  requestAnimationFrame(() => requestAnimationFrame(() => to(true)));
+  setTimeout(() => { const el = $("#custom-card"); if (el && Math.abs(el.getBoundingClientRect().top - 12) > 40) to(false); }, 900);
+}
+$("#go-custom").onclick = goCustom;
 
 const numIn = v => parseFloat(String(v).trim().replace(",", "."));
 const showIn = v => v == null || v === "" ? "" : String(v).replace(".", ",");
@@ -1446,8 +1460,11 @@ function compute(){
   if (!A){ out.innerHTML = '<div class="empty">Inserisci almeno una farina con i grammi per vedere la ricetta.</div>'; $("#plan-box").innerHTML = "";
     /* ricetta vuota (per esempio dopo "Nuova ricetta"): nelle schede Lievitazione e Riepilogo spiego perché non ci sono passi e tasti */
     const msg = '<div class="empty need-flour"><p>Prima metti le farine con i grammi nel passo 1. Poi qui trovi gli orari, il grafico e i tasti "Fatto adesso" per spuntare i passi.</p><button type="button" class="btn primary" data-pane-go="impasto">Vai alle farine</button></div>';
-    ["#sum-box", "#ferm-box"].forEach(id => { const el = $(id); if (el) el.innerHTML = msg; });
-    window._day = null; renderHome(); return; }
+    ["#sum-box", "#lv-empty"].forEach(id => { const el = $(id); if (el) el.innerHTML = msg; });
+    $("#v-impasto").classList.add("no-flour");
+    { const al = $("#top-alerts"); if (al){ al.hidden = true; al.innerHTML = ""; } }
+    window._day = null; window._fermV = null; renderHome(); return; }
+  $("#v-impasto").classList.remove("no-flour");
   const R = RECIPES[S.style], teg = R.kind === "teglia";
 
   /* acqua */
@@ -1498,7 +1515,7 @@ function compute(){
   }
   const kLev = S.lev === "secco" ? 0.35 : S.lev === "essic" ? ESSIC_K : 1;
   if (yeastLev && S.myDose > 0){
-    const pct = S.myDose / kLev / A.F * 100;
+    const pct = S.myDose / kLev / (A.F * (1 - (PFc ? PFc.q/100 : 0))) * 100;
     P = adaptToDose(P, pct, overheadH); P.locked = false;
   }
   const usesStarter = P.starter;
@@ -2764,7 +2781,7 @@ function renderHomeMain(){
 $("#home-formulas").addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
   S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(`${RECIPES[S.style].l}: ora scegli le farine`); });
 $("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
-  if (e.target.closest("#home-addflour")){ go("farine"); setTimeout(() => $("#custom-card").scrollIntoView({behavior:"smooth"}), 60); } });
+  if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
   if (!$("#v-home").hidden) renderHome();
   /* aggiorna la linea "adesso" del grafico mentre il pane è in corso, ma mai mentre stai scrivendo o scegliendo un orario */
