@@ -799,7 +799,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 58</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 59</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -813,9 +813,9 @@ body.sheet-open{overflow:hidden}
     <div class="card" data-p="impasto">
       <div class="fpick"><span>Formula</span><b id="fp-name"></b><button type="button" class="linkish" id="fp-change" aria-expanded="false" aria-controls="fp-segs">Cambia</button></div>
       <div id="fp-segs" class="fp-segs" hidden>
-        <div class="field"><span class="lbl">Pane</span><div class="seg" id="seg-style-pane"></div></div>
-        <div class="field"><span class="lbl">Focacce e pizze</span><div class="seg" id="seg-style-teglia"></div></div>
-        <div class="field"><span class="lbl">Dolci vegani</span><div class="seg" id="seg-style-dolci"></div></div>
+        <div class="field" id="fp-pane"><span class="lbl">Pane</span><div class="seg" id="seg-style-pane"></div></div>
+        <div class="field" id="fp-teglia"><span class="lbl">Focacce e pizze</span><div class="seg" id="seg-style-teglia"></div></div>
+        <div class="field" id="fp-dolci"><span class="lbl">Dolci vegani</span><div class="seg" id="seg-style-dolci"></div></div>
       </div>
       <div class="sect-h"><h3>Farine</h3><span class="eyebrow" id="ex-flag">Esempio, cambialo</span></div>
       <div id="dolce-box" class="dolce-box"></div>
@@ -1319,6 +1319,8 @@ function renderStyleSegs(){
   const dolc = Object.entries(RECIPES).filter(([k,r]) => r.kind==="dolce").map(([k,r]) => [k,r.l]);
   const both = init => { segButtons($("#seg-style-pane"), pane, "style", both); segButtons($("#seg-style-teglia"), tegl, "style", both); segButtons($("#seg-style-dolci"), dolc, "style", both);
     $("#fp-name").textContent = RECIPES[S.style].l;
+    /* dolci vegani e ricette salate restano separati: nel "Cambia" vedi solo quelli dello stesso gruppo */
+    { const dl = RECIPES[S.style].kind === "dolce"; $("#fp-dolci").hidden = !dl; $("#fp-pane").hidden = dl; $("#fp-teglia").hidden = dl; }
     if (init !== true){ $("#fp-segs").hidden = true; $("#fp-change").setAttribute("aria-expanded", "false"); $("#fp-change").textContent = "Cambia"; } };
   both(true);
 }
@@ -3027,7 +3029,7 @@ function renderHomeMain(){
   ti.innerHTML = tips.map(([k,t]) => `<div class="note ${k}">${ICON[k]}<p>${t}</p></div>`).join("");
 }
 [$("#home-formulas"), $("#home-dolci")].forEach(el => el && el.addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
-  S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(RECIPES[S.style].kind === "dolce" ? `${RECIPES[S.style].l}: ricetta pronta, scegli solo quanti ne fai` : `${RECIPES[S.style].l}: ora scegli le farine`); }));
+  S.style = b.dataset.formula; S.hOver = null; markEdited(); $("#fp-segs").hidden = true; $("#fp-change").textContent = "Cambia"; $("#fp-change").setAttribute("aria-expanded", "false"); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(RECIPES[S.style].kind === "dolce" ? `${RECIPES[S.style].l}: ricetta pronta, scegli solo quanti ne fai` : `${RECIPES[S.style].l}: ora scegli le farine`); }));
 $("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
   if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
