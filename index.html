@@ -750,6 +750,8 @@ body.sheet-open{overflow:hidden}
 .dl-fl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
 .dl-fl li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--sunken);border-radius:12px;padding:10px 12px;font-size:.92rem}
 .dl-fl b{font-family:var(--f-num);white-space:nowrap}
+.home-tabs{margin:0 0 12px}
+.home-tabs button{flex:1 1 0}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -793,13 +795,15 @@ body.sheet-open{overflow:hidden}
       </svg>
     </div>
     <div class="live" id="home-live"></div>
-    <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
-    <section aria-labelledby="h-dolci"><div class="sec-h"><h3 id="h-dolci">Dolci vegani</h3></div><p class="small muted" style="margin:-4px 0 10px">Lievitati senza burro, uova e latte. Grammi presi dalla ricetta pubblicata, citata in ognuno; il lievito lo calcolo io per i tuoi orari.</p><div class="formulas" id="home-dolci"></div></section>
+    <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div>
+      <div class="seg home-tabs" id="home-tabs" role="group" aria-label="Che cosa vuoi fare"><button type="button" data-ht="salato" aria-pressed="true">Pane, focacce e pizze</button><button type="button" data-ht="dolci" aria-pressed="false">Dolci vegani</button></div>
+      <div id="home-salato-wrap"><div class="formulas" id="home-formulas"></div></div>
+      <div id="home-dolci-wrap" hidden><p class="small muted" style="margin:0 0 10px">Lievitati senza burro, uova e latte. Grammi presi dalla ricetta pubblicata, citata in ognuno; il lievito lo calcolo io per i tuoi orari.</p><div class="formulas" id="home-dolci"></div></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 59</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 60</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -2802,10 +2806,14 @@ function freshStart(why){
   try{ history.replaceState(null, "", "#impasto"); }catch(_){ location.hash = "impasto"; }
   scrollTo(0, 0); location.reload();
 }
+/* gruppo mostrato in Home: "dolci" solo per i 3 dolci vegani, "salato" per tutto il resto */
+function homeTabNow(){ return S.homeTab || (RECIPES[S.style] && RECIPES[S.style].kind === "dolce" ? "dolci" : "salato"); }
+function inHomeTab(st){ const d = !!(RECIPES[st] && RECIPES[st].kind === "dolce"); return homeTabNow() === "dolci" ? d : !d; }
 function renderSaved(){
   const sec = $("#home-saved-sec"), box = $("#home-saved"); if (!sec || !box) return;
-  sec.hidden = !savedR.length;
-  box.innerHTML = savedR.map(r => { const R = RECIPES[r.s.style] || RECIPES.pagnotta, F = (r.s.rows || []).reduce((a,x) => a + (x.g || 0), 0), d = new Date(r.d);
+  const sv = savedR.filter(r => inHomeTab(r.s && r.s.style));
+  sec.hidden = !sv.length;
+  box.innerHTML = sv.map(r => { const R = RECIPES[r.s.style] || RECIPES.pagnotta, F = (r.s.rows || []).reduce((a,x) => a + (x.g || 0), 0), d = new Date(r.d);
     return `<div class="sv-card"><div><b>${esc(r.n)}</b><small>${esc(R.l)} · ${fmt(F)} g di farina · ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</small></div>
       <div class="sv-btns"><button type="button" class="btn primary" data-sv-open="${r.id}">Apri</button><button type="button" class="linkish" data-sv-del="${r.id}">Elimina</button></div></div>`; }).join("");
 }
@@ -2951,9 +2959,10 @@ document.addEventListener("click", e => {
 let dyAll = false;
 function renderDiary(){
   const sec = $("#home-diary-sec"), box = $("#home-diary"); if (!sec || !box) return;
-  sec.hidden = !diary.length;
+  const dyG = diary.filter(en => inHomeTab(en.s && en.s.style));
+  sec.hidden = !dyG.length;
   const lab = (k, v) => (DY[k].find(x => x[0] === v) || [, v])[1];
-  const list = dyAll ? diary : diary.slice(0, 3);
+  const list = dyAll ? dyG : dyG.slice(0, 3);
   box.innerHTML = list.map(en => { const d = new Date(en.d);
     return `<article class="dy-card">
       <div class="dy-top"><div><b>${esc(en.n)}</b><small>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · ${fmt(en.F)} g di farina · acqua ${en.H}% · W ≈ ${en.W}</small></div><span class="dy-stars" aria-label="${en.r} su 5">${"★".repeat(en.r)}<span>${"★".repeat(5 - en.r)}</span></span></div>
@@ -2963,7 +2972,7 @@ function renderDiary(){
       ${en.note ? `<p class="dy-note">${esc(en.note)}</p>` : ""}
       ${en.tips && en.tips.length ? `<p class="small muted">Per la volta dopo: ${esc(en.tips[0])}</p>` : ""}
       <div class="dy-btns"><button type="button" class="btn" data-dy-redo="${en.id}">Rifai questa ricetta</button><button type="button" class="linkish" data-dy-del="${en.id}">Elimina</button></div>
-    </article>`; }).join("") + (diary.length > 3 ? `<button type="button" class="linkish" id="dy-all">${dyAll ? "Mostra solo le ultime" : `Vedi tutte (${diary.length})`}</button>` : "");
+    </article>`; }).join("") + (dyG.length > 3 ? `<button type="button" class="linkish" id="dy-all">${dyAll ? "Mostra solo le ultime" : `Vedi tutte (${dyG.length})`}</button>` : "");
   loadPhotos(box);
 }
 
@@ -3020,6 +3029,9 @@ function renderHomeMain(){
     live.hidden = false;
     live.innerHTML = `<div class="live-h idle"><i></i>Nessun pane in corso</div><div class="live-main"><div><b>Scegli una formula qui sotto</b><span>Quando metti il lievito, qui vedi il prossimo passo e l'ora.</span></div></div>`;
   }
+  { const ht = homeTabNow();
+    $("#home-salato-wrap").hidden = ht !== "salato"; $("#home-dolci-wrap").hidden = ht !== "dolci";
+    document.querySelectorAll("#home-tabs [data-ht]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ht === ht))); }
   { const dl = $("#home-dolci"); if (dl) dl.innerHTML = DOLCI.map(([k, sub, tone]) => `<button class="f-card ${tone}${S.style === k ? " on" : ""}" type="button" data-formula="${k}">${formulaSvg(k)}<b>${esc(RECIPES[k].l)}</b><span class="sub">${sub}</span></button>`).join(""); }
   fm.innerHTML = FORMULAS.map(([k, sub, tone]) => `<button class="f-card ${tone}${S.style === k ? " on" : ""}" type="button" data-formula="${k}">${formulaSvg(k)}<b>${esc(RECIPES[k].l.replace(" / baguette",""))}</b><span class="sub">${sub}</span></button>`).join("");
   const ids = [...new Set([...S.rows.map(r => r.id), ...custom.map(f => f.id)])].slice(0, 8);
@@ -3028,8 +3040,9 @@ function renderHomeMain(){
   ti.closest("section").hidden = !tips.length;
   ti.innerHTML = tips.map(([k,t]) => `<div class="note ${k}">${ICON[k]}<p>${t}</p></div>`).join("");
 }
+$("#home-tabs").addEventListener("click", e => { const b = e.target.closest("[data-ht]"); if (!b) return; S.homeTab = b.dataset.ht; renderHome(); });
 [$("#home-formulas"), $("#home-dolci")].forEach(el => el && el.addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
-  S.style = b.dataset.formula; S.hOver = null; markEdited(); $("#fp-segs").hidden = true; $("#fp-change").textContent = "Cambia"; $("#fp-change").setAttribute("aria-expanded", "false"); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(RECIPES[S.style].kind === "dolce" ? `${RECIPES[S.style].l}: ricetta pronta, scegli solo quanti ne fai` : `${RECIPES[S.style].l}: ora scegli le farine`); }));
+  S.style = b.dataset.formula; S.homeTab = null; S.hOver = null; markEdited(); $("#fp-segs").hidden = true; $("#fp-change").textContent = "Cambia"; $("#fp-change").setAttribute("aria-expanded", "false"); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(RECIPES[S.style].kind === "dolce" ? `${RECIPES[S.style].l}: ricetta pronta, scegli solo quanti ne fai` : `${RECIPES[S.style].l}: ora scegli le farine`); }));
 $("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
   if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
