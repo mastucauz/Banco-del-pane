@@ -743,15 +743,6 @@ body.sheet-open{overflow:hidden}
 .bp-lim b{font-family:var(--f-num);font-size:1.2rem}
 .bp-lim small{font-size:.74rem;color:var(--muted)}
 .bp-lim .hot{background:var(--warn-bg)}
-.dolce-box{display:none}
-#v-impasto.is-dolce .dolce-box{display:block}
-#v-impasto.is-dolce #flour-rows, #v-impasto.is-dolce .btn-row, #v-impasto.is-dolce #ex-flag, #v-impasto.is-dolce #level-field, #v-impasto.is-dolce #mix-box{display:none!important}
-.dl-h{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
-.dl-fl{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
-.dl-fl li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;background:var(--sunken);border-radius:12px;padding:10px 12px;font-size:.92rem}
-.dl-fl b{font-family:var(--f-num);white-space:nowrap}
-.home-tabs{margin:0 0 12px}
-.home-tabs button{flex:1 1 0}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -795,15 +786,12 @@ body.sheet-open{overflow:hidden}
       </svg>
     </div>
     <div class="live" id="home-live"></div>
-    <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div>
-      <div class="seg home-tabs" id="home-tabs" role="group" aria-label="Che cosa vuoi fare"><button type="button" data-ht="salato" aria-pressed="true">Pane, focacce e pizze</button><button type="button" data-ht="dolci" aria-pressed="false">Dolci vegani</button></div>
-      <div id="home-salato-wrap"><div class="formulas" id="home-formulas"></div></div>
-      <div id="home-dolci-wrap" hidden><p class="small muted" style="margin:0 0 10px">Lievitati senza burro, uova e latte. Grammi presi dalla ricetta pubblicata, citata in ognuno; il lievito lo calcolo io per i tuoi orari.</p><div class="formulas" id="home-dolci"></div></div></section>
+    <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 60</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 61</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -817,12 +805,10 @@ body.sheet-open{overflow:hidden}
     <div class="card" data-p="impasto">
       <div class="fpick"><span>Formula</span><b id="fp-name"></b><button type="button" class="linkish" id="fp-change" aria-expanded="false" aria-controls="fp-segs">Cambia</button></div>
       <div id="fp-segs" class="fp-segs" hidden>
-        <div class="field" id="fp-pane"><span class="lbl">Pane</span><div class="seg" id="seg-style-pane"></div></div>
-        <div class="field" id="fp-teglia"><span class="lbl">Focacce e pizze</span><div class="seg" id="seg-style-teglia"></div></div>
-        <div class="field" id="fp-dolci"><span class="lbl">Dolci vegani</span><div class="seg" id="seg-style-dolci"></div></div>
+        <div class="field"><span class="lbl">Pane</span><div class="seg" id="seg-style-pane"></div></div>
+        <div class="field"><span class="lbl">Focacce e pizze</span><div class="seg" id="seg-style-teglia"></div></div>
       </div>
       <div class="sect-h"><h3>Farine</h3><span class="eyebrow" id="ex-flag">Esempio, cambialo</span></div>
-      <div id="dolce-box" class="dolce-box"></div>
       <div id="flour-rows"></div>
       <div class="btn-row">
         <button class="btn ghost" id="add-flour" type="button">+ Aggiungi farina</button>
@@ -831,7 +817,7 @@ body.sheet-open{overflow:hidden}
       <div class="total-line"><span>Farina totale</span><span class="num" id="flour-total">0 g</span></div>
       <div id="mix-box" class="mix-box"></div>
       <div id="recipe-info"></div>
-      <div class="field" id="level-field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
+      <div class="field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
     </div>
 
     <div class="card" data-p="impasto">
@@ -988,9 +974,6 @@ const SOURCES = {
   dis_foc:{t:"Dissapore, Focaccia genovese: ricetta del maestro Giovanni Tesauro", u:"https://www.dissapore.com/ricette/focaccia-genovese-la-ricetta-perfetta/", k:"Rivista"},
   dis_sch:{t:"Dissapore, Schiacciata toscana", u:"https://www.dissapore.com/ricette/schiacciata-toscana/", k:"Rivista"},
   sdg_pez:{t:"Scatti di Gusto, Focaccia romana in planetaria di Luca Pezzetta", u:"https://www.scattidigusto.it/lezioni-di-pizza-la-focaccia-romana-in-planetaria-di-luca-pezzetta/", k:"Rivista"},
-  gz_pbv:{t:"GialloZafferano (Studenti ai fornelli), Pan brioche vegano", u:"https://blog.giallozafferano.it/studentiaifornelli/ricetta-pan-brioche-vegano/", k:"Ricetta"},
-  pbs_mar:{t:"The Plant Based School, Maritozzi vegani (Vegan Italian cream buns)", u:"https://theplantbasedschool.com/vegan-italian-cream-buns/", k:"Ricetta"},
-  mpt_bri:{t:"My-personaltrainer, Brioches vegane soffici (Alice Mazzo)", u:"https://www.my-personaltrainer.it/Tv/Ricette/Pane_Pizza_Brioche/brioches-vegane-soffici.html", k:"Ricetta"},
   avpn:{t:"AVPN, Disciplinare internazionale della Verace Pizza Napoletana (2024)", u:"https://www.pizzanapoletana.org/public/pdf/Disciplinare-2024-ITA.pdf", k:"Disciplinare"},
   sdg_teg:{t:"Scatti di Gusto, Lezioni di pizza: la teglia ad alta idratazione a casa", u:"https://www.scattidigusto.it/2020/05/31/lezioni-di-pizza-la-ricetta-della-teglia-ad-alta-idratazione-a-casa/", k:"Rivista"},
   cap_alba:{t:"Mulino Caputo, scheda prodotto Alba", u:"https://www.mulinocaputo.it/en/products/1kg-white-flour/", k:"Mulino"},
@@ -1104,7 +1087,6 @@ const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = (n, d=0) => Number(n).toLocaleString("it-IT", {minimumFractionDigits:d, maximumFractionDigits:d});
-const hP = h => fmt(h, Number.isInteger(+h) ? 0 : 1);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const store = {
   get(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
@@ -1213,55 +1195,18 @@ const RECIPES = {
     desc:"Tonda, in panetti da 250 g (il disciplinare AVPN della pizza napoletana dice 200–280 g, per dischi da 22 a 35 cm). Solo farina, acqua, sale e lievito, senza olio né zucchero. L'acqua al 62% è il massimo del disciplinare (1 litro ogni 1,6–1,8 kg di farina): la scelgo per il forno di casa, che cuoce più piano e asciuga di più. Sale 2,8%, cioè circa 45 g per litro d'acqua (il disciplinare: 40–60 g). Il disciplinare vuole 12–24 ore di lievitazione in tutto: se puoi, scegli \"Domani\" e usa il frigo.",
     bake:"Pietra refrattaria o teglia rovesciata sul ripiano più basso, forno al massimo (250 °C o più, se il tuo ci arriva): 6–8 minuti, poi 1–2 minuti col grill se la superficie è ancora chiara. Se la mozzarella si asciuga troppo, aggiungila a metà cottura."}
 };
-/* ===== dolci vegani lievitati: grammi presi dalla fonte, scritti in % sulla farina ===== */
-Object.assign(RECIPES, {
-  panbrioche:{l:"Pan brioche vegano", kind:"dolce",
-    flours:[{id:"gmi-00", g:100, n:"Farina 00 (nella fonte va nel lievitino)"},{id:"cap-aria", g:400, n:"Farina 0 forte, W almeno 280 (per esempio Caputo Aria)"}],
-    qty:[[1,"1 stampo da plumcake 25–30 cm"],[2,"2 stampi"]], liq:"Latte di soia", H:56, salt:0, sweet:10, post:1.5, bakeT:180, bakeMin:30, src:"gz_pbv",
-    orig:{g:"5 g di lievito di birra fresco su 500 g di farina (1%)", t:"lievitino 1 ora, poi circa 4 ore finché raddoppia e 1 ora nello stampo"},
-    desc:"Dalla ricetta della fonte: 500 g di farina (100 g di 00 nel lievitino e 400 g di 0, forte: W almeno 280), 280 ml di latte di soia, 50 g di zucchero, 40 g di burro vegetale o margarina, vaniglia. La fonte non mette sale. Il lievitino di 1 ora qui è dentro la prima lievitazione.",
-    extra: F => [["Zucchero semolato", F*0.10, "10%"],["Burro vegetale o margarina", F*0.08, "8%"],["Vaniglia (aroma)", 0, `${hP(Math.round(F/500*2)/2)} ${F/500 > 1.25 ? "cucchiaini" : "cucchiaino"}`]],
-    shape:(n, each, total) => `Dividi in 3 pezzi uguali (circa ${fmt(total/3)} g), fai 3 cordoni e intrecciali. Metti la treccia in uno stampo da plumcake da 25–30 cm foderato con carta forno${total > 1100 ? ` (con ${fmt(total)} g di impasto ti servono ${Math.round(total/880)} stampi: dividi prima l'impasto)` : ""}.`,
-    finish:"Spennella la superficie con un velo di latte di soia.",
-    bake:"Forno statico a 180 °C, ripiano centrale o il secondo dal basso, circa 30 minuti. Se sopra scurisce troppo, copri con un foglio di alluminio.",
-    after:"Sforna, lascia 10 minuti nello stampo e poi raffredda su una griglia prima di tagliare."},
-  maritozzi:{l:"Maritozzi vegani", kind:"dolce",
-    flours:[{id:"cap-manitoba", g:500, n:"Farina di forza (Manitoba)"}],
-    qty:[[0.5,"5 maritozzi"],[1,"10 maritozzi"],[1.5,"15 maritozzi"],[2,"20 maritozzi"]], liq:"Latte di soia", H:50, salt:0, sweet:20, post:1.5, piece:100, pieceW:["maritozzo","maritozzi"], bakeT:180, bakeMin:15, src:"pbs_mar",
-    orig:{g:"20 g di lievito di birra fresco (o 7 g di secco) su 500 g di farina (4%)", t:"2–3 ore in un posto tiepido finché triplica, poi 1 ora dopo la forma"},
-    desc:"Dalla ricetta della fonte: 500 g di farina di forza (o 00), 250 g di latte di soia tiepido, 100 g di zucchero, 70 g di olio di semi di girasole, 50 g di uvetta, vaniglia, scorza di 1 arancia, un pizzico di sale. Pezzi da circa 100 g. Ripieno: panna vegetale montata.",
-    extra: F => [["Zucchero", F*0.20, "20%"],["Olio di semi di girasole", F*0.14, "14%"],["Uvetta (dopo l'impasto)", F*0.10, "10%"],["Vaniglia (estratto)", 0, `${hP(Math.round(F/250*2)/2)} cucchiaini`],["Scorza d'arancia", 0, `${F/500 > 1.25 ? "di " + hP(Math.round(F/500*2)/2) + " arance" : "di 1 arancia"}`],["Sale", 0, "un pizzico"],["Ripieno: panna vegetale da montare", F*0.80, "80%"]],
-    shape:(n, each) => `Piega l'impasto su se stesso 3 volte, poi dividi in ${n} pezzi da circa ${fmt(each)} g. Fai delle palline e allungale in piccoli ovali con le punte appena affusolate. Mettili distanziati su una teglia con carta forno.`,
-    finish:"Spennella i maritozzi con un velo di latte di soia.",
-    bake:"Forno a 180 °C, ripiano basso, 14–16 minuti: devono essere dorati ma ancora morbidi.",
-    after:"Lasciali raffreddare del tutto. Poi aprili con un taglio di lato e riempili di panna vegetale montata, livellando con una spatola."},
-  cornettimorbidi:{l:"Cornetti morbidi vegani", kind:"dolce",
-    flours:[{id:"cap-manitoba", g:180, n:"Farina Manitoba (100 g nel lievitino della fonte e 80 g nell'impasto)"},{id:"cap-integrale", g:130, n:"Farina integrale (50 g nel lievitino e 80 g nell'impasto)"}],
-    qty:[[1,"8 cornetti"],[2,"16 cornetti"],[3,"24 cornetti"]], liq:"Acqua", H:48.4, salt:1.3, sweet:34, post:1.5, bakeT:190, bakeMin:18, src:"mpt_bri",
-    orig:{g:"3 g di lievito di birra secco su 310 g di farina (circa 8,6 g di fresco, 2,8%)", t:"lievitino 1 ora, poi 3–4 ore finché triplica e 1 ora dopo la forma"},
-    desc:"Dalla ricetta della fonte (Alice Mazzo): 310 g di farina (180 g di Manitoba e 130 g di integrale), 150 ml d'acqua, 105 g di zucchero di canna, 40 ml di olio di cocco, 4 g di sale, scorza d'arancia e di limone, 150 g di marmellata di albicocche senza zuccheri aggiunti per il ripieno. Il lievitino di 1 ora qui è dentro la prima lievitazione.",
-    extra: F => [["Zucchero di canna", F*105/310, "34%"],["Olio di cocco (40 ml ogni 310 g di farina)", F*37/310, "12%"],["Scorza d'arancia e di limone", 0, "q.b."],["Ripieno: marmellata di albicocche", F*150/310, "48%"]],
-    shape:(n, each, total) => `Stendi un disco di circa 30 cm${total > 800 ? ` (con questo impasto ne fai ${Math.round(total/615)}, uno ogni 615 g circa)` : ""}, taglialo in 8 spicchi. Su ogni spicchio, verso la base, metti 1 cucchiaino di marmellata, poi arrotola dalla base verso la punta e curva a cornetto. Mettili su una teglia con carta forno.`,
-    finish:"Se vuoi, spennella con un velo d'acqua o di latte vegetale.",
-    bake:"Forno statico a 190 °C, 15–20 minuti, finché sono dorati.",
-    after:"Lasciali intiepidire su una griglia."}
-});
-const isTeglia = () => RECIPES[S.style].kind !== "pane";
-const isDolce = () => RECIPES[S.style] && RECIPES[S.style].kind === "dolce";
-/* lo zucchero rallenta il lievito (pressione osmotica): a parità di ore serve più lievito.
-   Fattore mio, tarato sulle tre ricette: con le loro dosi e i loro tempi tornano (10% zucchero → 0,66; 20% → 0,36; 34% → 0,33) */
-const sugK = () => { const R = RECIPES[S.style]; return R && R.kind === "dolce" ? Math.max(0.33, Math.exp(-0.06 * Math.max(0, (R.sweet || 0) - 3))) : 1; };
-const maxFresh = () => isDolce() ? 6 : 3;
+const isTeglia = () => RECIPES[S.style].kind === "teglia";
 
 /* ===== stato ===== */
 const DEFAULT = {
   rows:[{id:"petra-1111", g:700},{id:"cap-integrale", g:300}],
   style:"pagnotta", level:"intermedio", lev:"fresco", temp:22,
   start:"08:00", endDay:0, ftemp:null, malt:"no", maltPct:null,
-  pieces:1, dk:1, rowsPane:null, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, example:true, panW:30, panL:40, panN:1
+  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, example:true, panW:30, panL:40, panN:1
 };
 let S = Object.assign({}, DEFAULT, store.get("bdp_state", {}));
-if (!RECIPES[S.style]) S.style = "pagnotta";
+if (!RECIPES[S.style]) { S.style = "pagnotta"; if (Array.isArray(S.rowsPane) && S.rowsPane.length) S.rows = S.rowsPane; }
+delete S.rowsPane; delete S.dk; delete S.homeTab;
 /* farine: l'esempio solo al primo avvio. Se le hai tolte tutte, restano tolte anche riaprendo l'app */
 const hadRows = Array.isArray(S.rows);
 S.rows = (S.rows || []).filter(r => flourById(r.id));
@@ -1320,11 +1265,8 @@ function segButtons(el, list, key, after){
 function renderStyleSegs(){
   const pane = Object.entries(RECIPES).filter(([k,r]) => r.kind==="pane").map(([k,r]) => [k,r.l]);
   const tegl = Object.entries(RECIPES).filter(([k,r]) => r.kind==="teglia").map(([k,r]) => [k,r.l]);
-  const dolc = Object.entries(RECIPES).filter(([k,r]) => r.kind==="dolce").map(([k,r]) => [k,r.l]);
-  const both = init => { segButtons($("#seg-style-pane"), pane, "style", both); segButtons($("#seg-style-teglia"), tegl, "style", both); segButtons($("#seg-style-dolci"), dolc, "style", both);
+  const both = init => { segButtons($("#seg-style-pane"), pane, "style", both); segButtons($("#seg-style-teglia"), tegl, "style", both);
     $("#fp-name").textContent = RECIPES[S.style].l;
-    /* dolci vegani e ricette salate restano separati: nel "Cambia" vedi solo quelli dello stesso gruppo */
-    { const dl = RECIPES[S.style].kind === "dolce"; $("#fp-dolci").hidden = !dl; $("#fp-pane").hidden = dl; $("#fp-teglia").hidden = dl; }
     if (init !== true){ $("#fp-segs").hidden = true; $("#fp-change").setAttribute("aria-expanded", "false"); $("#fp-change").textContent = "Cambia"; } };
   both(true);
 }
@@ -1419,21 +1361,21 @@ const coolRate = () => fRate(((S.temp||22) + fridgeT())/2);
 const fridgeEq = h => Math.min(h,3)*coolRate() + Math.max(0,h-3)*fRate(fridgeT());
 const fridgeHoursFor = e => { const c3 = 3*coolRate(); return e <= c3 ? e/coolRate() : 3 + (e - c3)/fRate(fridgeT()); };
 /* dose di lievito fresco (% sulla farina) per un certo numero di ore equivalenti, e viceversa */
-const freshFor = eq => Math.pow(4.2 / (eq * sugK()), 1/0.6);
-const eqFor = pct => 4.2 / Math.pow(pct, 0.6) / sugK();
+const freshFor = eq => Math.pow(4.2 / eq, 1/0.6);
+const eqFor = pct => 4.2 / Math.pow(pct, 0.6);
 function makePlan(lev, A, overheadH){
   const T = clamp(S.temp || 22, 10, 36), f = Math.pow(1.09, T - 24);
   const starter = lev === "lm" || lev === "licoli";
-  const R = RECIPES[S.style], teg = R.kind !== "pane", dolce = R.kind === "dolce";
+  const R = RECIPES[S.style], teg = R.kind === "teglia";
   const tol = toleranceOf(A.W);
   const minEq = starter ? 6 : 2.5, recEq = starter ? 9 : 5;
   const now = toMin(nowStart());
   const res = {T, f, starter, tol, minF: minEq/f, recF: recEq/f, minH: overheadH + minEq/f, recH: overheadH + recEq/f, short:false, why:"", startMin: now};
-  const finish = () => { res.fresh = clamp(freshFor(res.eq), 0.05, maxFresh()); res.lmPct = clamp(20 * Math.pow(8 / (res.eq * sugK()), 2), 5, 40); return res; };
+  const finish = () => { res.fresh = clamp(Math.pow(4.2 / res.eq, 1/0.6), 0.05, 3); res.lmPct = clamp(20 * Math.pow(8 / res.eq, 2), 5, 40); return res; };
   const roomPlan = (startMin, useO) => {
     const use = useO ?? Math.min(Math.max(recEq/f, minEq/f), 12, Math.max(minEq/f, tol / f));
     Object.assign(res, {mode:"room", use, eq: use*f, fh:0, post:0, startMin});
-    res.bulk = use * (R.kind === "teglia" ? 0.6 : 0.65); res.app = use - res.bulk;
+    res.bulk = use * (teg ? 0.6 : 0.65); res.app = use - res.bulk;
     res.total = overheadH + use;
   };
   if (S.endDay === 0 && !coldToday()){
@@ -1507,7 +1449,7 @@ function adaptToDose(P, pct, overheadH){
   if (diff > 0){
     /* meno lievito: per il pane il tempo in più va sempre nella puntata, così si inforna dal frigo (taglio netto, più spinta in forno).
        Se il pane è già nel cestino, gli orari seguono i passi che hai spuntato. Solo le teglie hanno un tempo fuori frigo prima di stendere */
-    if (RECIPES[S.style].kind === "pane") bulk += diff / f; else post += diff / f;
+    if (RECIPES[S.style].kind !== "teglia") bulk += diff / f; else post += diff / f;
   }
   else {
     const cut = -diff / f;
@@ -1535,18 +1477,7 @@ function levDose(lev, P, F){
 
 function renderRecipeInfo(A, H, R){
   const box = $("#recipe-info");
-  $("#pieces-field").hidden = R.kind !== "pane";
-  if (R.kind === "dolce"){
-    const factor = 1 + H/100 + (R.salt||0)/100 + R.extra(100).filter(x => !/^Ripieno/.test(x[0])).reduce((a,x) => a + x[1], 0)/100;
-    const dough = A.F * factor, nP = R.piece ? Math.max(1, Math.round(dough / R.piece)) : 0;
-    box.innerHTML = `<div class="rinfo">
-      <p>${R.desc}</p>
-      ${nP ? `<p>Con ${fmt(A.F)} g di farina vengono ${nP} ${nP > 1 ? R.pieceW[1] : R.pieceW[0]} da circa ${fmt(dough/nP)} g.</p>` : ""}
-      <p class="small"><b>Nella fonte:</b> ${R.orig.g}; ${R.orig.t}. Io tengo farina, liquido, zucchero e grassi della fonte e calcolo il lievito per i tuoi orari e la tua cucina: lo zucchero rallenta il lievito, e ne tengo conto.</p>
-      <p class="small">Fonte della ricetta: <a href="${SOURCES[R.src].u}" target="_blank" rel="noopener">${esc(SOURCES[R.src].t)}</a></p>
-    </div>`;
-    return;
-  }
+  $("#pieces-field").hidden = R.kind === "teglia";
   if (R.kind !== "teglia"){ box.innerHTML = ""; return; }
   const factor = 1 + H/100 + (R.salt||2)/100 + (R.oil||0)/100 + (R.sugar||0)/100 + (R.malt||0)/100 + 0.01;
   const doughNeed = S.panW * S.panL * R.dens * S.panN;
@@ -1568,26 +1499,7 @@ function renderRecipeInfo(A, H, R){
   if (fit) fit.onclick = () => { const k = flourNeed / A.F; S.rows.forEach(r => r.g = Math.round(r.g * k / 5) * 5); markEdited(); renderRows(); compute(); toast("Farine adattate alla teglia"); };
 }
 
-function syncDolce(){
-  const R = RECIPES[S.style], v = $("#v-impasto");
-  if (R && R.kind === "dolce"){
-    if (!S.rowsPane) S.rowsPane = JSON.parse(JSON.stringify(S.rows));
-    const ks = R.qty.map(q => q[0]); if (!ks.includes(S.dk)) S.dk = 1;
-    S.rows = R.flours.map(f => ({id: f.id, g: Math.round(f.g * S.dk)}));
-    v.classList.add("is-dolce");
-    const box = $("#dolce-box");
-    if (box){ box.innerHTML = `<p class="small muted" style="margin:0 0 8px">Le farine le decide la ricetta: non devi scegliere niente.</p>
-      <ul class="dl-fl">${R.flours.map(f => `<li><span>${esc(f.n)}</span><b>${fmt(f.g * S.dk)} g</b></li>`).join("")}</ul>
-      <div class="field"><span class="lbl">Quanti ne fai</span><div class="seg" id="seg-dk">${R.qty.map(([k,l]) => `<button type="button" data-dk="${k}" aria-pressed="${S.dk === k}">${l}</button>`).join("")}</div></div>`;
-      box.querySelector("#seg-dk").onclick = e => { const b = e.target.closest("[data-dk]"); if (!b) return; S.dk = +b.dataset.dk; markEdited(); compute(); }; }
-    renderRows();
-  } else {
-    if (S.rowsPane){ S.rows = S.rowsPane; S.rowsPane = null; renderRows(); }
-    if (v) v.classList.remove("is-dolce");
-  }
-}
 function compute(){
-  syncDolce();
   const A = analyzeMix();
   $("#flour-total").textContent = A ? fmt(A.F) + " g" : "0 g";
   renderMix(A); renderEq();
@@ -1600,13 +1512,12 @@ function compute(){
     { const al = $("#top-alerts"); if (al){ al.hidden = true; al.innerHTML = ""; } }
     window._day = null; window._fermV = null; renderHome(); return; }
   $("#v-impasto").classList.remove("no-flour");
-  const R = RECIPES[S.style], teg = R.kind !== "pane", dolce = R.kind === "dolce";
+  const R = RECIPES[S.style], teg = R.kind === "teglia";
 
   /* acqua */
   const levelAdj = LEVELS.find(s => s[0]===S.level)[2];
   let rec, lo, hi;
-  if (dolce){ rec = R.H; lo = Math.round(R.H - 3); hi = Math.round(R.H + 3); }
-  else if (teg){
+  if (teg){
     const shift = 0.5 * (A.mid - R.refMid);
     rec = clamp(Math.round(R.H + shift + (S.style==="genovese" ? 0 : levelAdj/2)), 50, 95);
     lo = Math.round(R.H + shift - 3); hi = Math.round(R.H + shift + 3);
@@ -1615,7 +1526,7 @@ function compute(){
     lo = Math.round(A.min + R.hAdj); hi = Math.round(A.max + R.hAdj);
   }
   const H = S.hOver ?? rec;
-  const saltPct = dolce ? (S.salt === DEFAULT.salt ? R.salt : S.salt) : teg && S.salt === DEFAULT.salt ? (R.salt || 2) : (S.salt || 2);
+  const saltPct = teg && S.salt === DEFAULT.salt ? (R.salt || 2) : (S.salt || 2);
 
   /* tempi fissi (overhead) */
   const ryeHeavy = A.sh("seg") >= 0.5;
@@ -1663,7 +1574,7 @@ function compute(){
   if (S.lev === "licoli"){ starter = A.F * P.lmPct/100; stFlour = starter/2; stWater = starter/2; }
   const flourTot = A.F + stFlour;
   const PF = PFc ? (() => { const f = A.F * PFc.q/100, w = f * PFc.hy/100, eq = PFc.h * fRate(PFc.T) * PFc.ek;
-    const pct = clamp(freshFor(eq), 0.05, maxFresh()), k = S.lev === "secco" ? 0.35 : S.lev === "essic" ? ESSIC_K : 1;
+    const pct = clamp(freshFor(eq), 0.05, 3), k = S.lev === "secco" ? 0.35 : S.lev === "essic" ? ESSIC_K : 1;
     return Object.assign({}, PFc, {f, w, y: f*pct/100*k, pct: pct*k}); })() : null;
   const water = Math.max(0, flourTot * H/100 - stWater - (PF ? PF.w : 0));
   const salt = flourTot * saltPct / 100;
@@ -1674,7 +1585,7 @@ function compute(){
   const maltPct = S.malt === "no" ? 0 : (S.maltPct ?? MALT_DEF[S.malt]);
   $("#malt-box").hidden = S.malt === "no"; if (S.malt !== "no" && document.activeElement !== $("#in-malt")) $("#in-malt").value = showIn(maltPct);
   if (maltPct) extras.push([MALT_NAME[S.malt], A.F*maltPct/100, fmt(maltPct,1)+"%"]);
-  const extraIn = extras.filter(x => !/superficie|teglia|^Ripieno/.test(x[0])).reduce((a,x) => a + x[1], 0);
+  const extraIn = extras.filter(x => !/superficie|teglia/.test(x[0])).reduce((a,x) => a + x[1], 0);
   const total = A.F + water + salt + yG + starter + extraIn + (PF ? PF.w + PF.y : 0);
   const hold = H >= 70 ? Math.round(A.F * 0.05 / 5) * 5 : 0;
   renderRecipeInfo(A, H, R);
@@ -1778,8 +1689,7 @@ function compute(){
 
   /* ===== perché ===== */
   const why = [];
-  if (dolce) why.push(`${R.liq}: il ${fmt(R.H,1)}% sulla farina, come nella fonte.`);
-  else if (teg) why.push(`La <b>${R.l.toLowerCase()}</b> parte da ${R.H}% d'acqua con una farina di riferimento${R.src?" (vedi fonte)":""}; la tua miscela ${Math.abs(A.mid - R.refMid) < 1 ? "è simile, quindi resto lì" : A.mid > R.refMid ? "assorbe di più, quindi salgo" : "assorbe di meno, quindi scendo"}.`);
+  if (teg) why.push(`La <b>${R.l.toLowerCase()}</b> parte da ${R.H}% d'acqua con una farina di riferimento${R.src?" (vedi fonte)":""}; la tua miscela ${Math.abs(A.mid - R.refMid) < 1 ? "è simile, quindi resto lì" : A.mid > R.refMid ? "assorbe di più, quindi salgo" : "assorbe di meno, quindi scendo"}.`);
   [...A.rows].sort((a,b) => b.g - a.g).slice(0,3).forEach(r => {
     const f = r.f, W = wOf(f), p = protOf(f);
     let t = `<b>${esc(f.b !== "Generica" ? f.b + " " : "")}${esc(f.n)}</b>: ${esc(CATS[f.c].l.toLowerCase())}, proteine ${f.p!=null?fmt(p,1)+"%":"≈"+fmt(p,1)+"% (stima)"}, W ${f.w ? (f.w[0]===f.w[1]? f.w[0] : f.w[0]+"–"+f.w[1]) : "≈"+fmt(W)+" (stima)"}. Da sola, per il pane: ${fmt(r.h.min)}–${fmt(r.h.max)}%. `;
@@ -1856,7 +1766,7 @@ function compute(){
   const keeps = sSeg >= 0.2 || sSem >= 0.3 || starterLev || A.wholeShare >= 0.3 ? "si conserva bene per 3–4 giorni" : "è al meglio il primo giorno, poi tende a seccare";
   const now = [
     `<b>Sviluppo ${rise}</b>: ${rise==="alto"?"pane alto e leggero":rise==="buono"?"pane ben sviluppato":rise==="medio"?"pane di altezza media, si allarga un po'":"pane basso e compatto"} (forza media della miscela W ≈ ${fmt(Wm)}${A.wholeShare >= 0.05 ? `, ${fmt(A.wholeShare*100)}% di farine integrali` : ""}).`,
-    `<b>Mollica ${crumbCol}</b>, con alveoli ${holes} (acqua al ${hP(H)}%).`,
+    `<b>Mollica ${crumbCol}</b>, con alveoli ${holes} (acqua al ${H}%).`,
     `<b>Crosta ${crustCol}</b>${crustExtra}.`,
     `<b>Sapore</b> ${taste.join(", ")}; ${keeps}.`
   ];
@@ -1907,7 +1817,7 @@ function compute(){
   const strongMix = A.W >= 280;
   const crumbTips = {
     aperta: [
-      `<b>Più acqua:</b> sali di 3–5 punti rispetto al ${hP(H)}% (usa il cursore dell'acqua qui sopra), senza superare il massimo che la miscela regge.`,
+      `<b>Più acqua:</b> sali di 3–5 punti rispetto al ${H}% (usa il cursore dell'acqua qui sopra), senza superare il massimo che la miscela regge.`,
       strongMix ? `<b>Farina:</b> la tua miscela (W ≈ ${fmt(A.W)}) va bene.` : `<b>Farina:</b> la tua miscela è debole (W ≈ ${fmt(A.W)}): aggiungi 20–30% di manitoba, altrimenti gli alveoli grandi collassano.`,
       `<b>Impasto e pieghe:</b> non impastare troppo; dai forza con coil fold delicati, che non sgonfiano.`,
       `<b>Puntata completa:</b> chiudila quando l'impasto è cresciuto del 75% circa, con bolle grandi ai bordi e superficie che trema.`,
@@ -1915,13 +1825,13 @@ function compute(){
       `<b>Frigo e forno:</b> l'appretto in frigo aiuta; inforna molto caldo (250 °C) con pentola chiusa o vapore per i primi 20 minuti.`
     ],
     regolare: [
-      `<b>Acqua:</b> resta sul ${hP(H)}% consigliato.`,
+      `<b>Acqua:</b> resta sul ${H}% consigliato.`,
       `<b>Puntata:</b> chiudila a +50% di volume, superficie bombata con qualche bolla.`,
       `<b>Formatura:</b> tensione media, sgonfia solo le bolle più grandi in superficie.`,
       `<b>Appretto:</b> pronto quando il dito infarinato lascia un buco che risale piano e non del tutto.`
     ],
     fitta: [
-      `<b>Meno acqua:</b> scendi di 3–5 punti rispetto al ${hP(H)}%.`,
+      `<b>Meno acqua:</b> scendi di 3–5 punti rispetto al ${H}%.`,
       `<b>Impasta di più:</b> fino a un impasto liscio ed elastico (velo sottile).`,
       `<b>Puntata più corta:</b> chiudila a +40–50% di volume.`,
       `<b>Sgonfia e forma stretto:</b> premi via le bolle prima di formare, forma ben stretto; per un pane in cassetta usa lo stampo.`,
@@ -1935,7 +1845,7 @@ function compute(){
   /* ===== programma ===== */
   const steps = []; let t = t0;
   const levName = S.lev==="fresco" ? fmt(yG,1)+" g di lievito fresco sbriciolato" : S.lev==="secco" ? fmt(yG,1)+" g di lievito secco" : S.lev==="essic" ? fmt(yG,1)+" g di lievito madre essiccato (mescolato alla farina)" : fmt(starter)+" g di "+(S.lev==="licoli"?"licoli":"lievito madre");
-  const extraTxt = extras.filter(x => !/superficie|teglia|^Ripieno/.test(x[0]) && x[1] > 0).map(x => `${x[0].toLowerCase().replace(/ \(.*\)/,"")} (${fmt(x[1])} g)`);
+  const extraTxt = extras.filter(x => !/superficie|teglia/.test(x[0])).map(x => `${x[0].toLowerCase().replace(/ \(.*\)/,"")} (${fmt(x[1])} g)`);
   if (usesStarter) steps.push({t:-1, h:"Prima: rinfresca il lievito", p: S.lev==="licoli" ? "Licoli 1:1:1 (lievito:farina:acqua). Usalo quando è raddoppiato e pieno di bolle, di solito in 4–8 ore a 24–26 °C. Rinfrescalo in modo che sia al raddoppio all'ora d'inizio." : "Lievito madre solido 1:1:0,5. Usalo quando è raddoppiato, circa 3–4 ore a 26–28 °C.", g: S.lev==="licoli" ? "licoli" : "lm"});
   if (PF){
     const ln = S.lev === "fresco" ? "lievito di birra fresco" : S.lev === "secco" ? "lievito secco" : "lievito madre essiccato";
@@ -1946,7 +1856,7 @@ function compute(){
     t += PF.h*60;
   }
   if (doAut){ steps.push({t, aut:true, h:`Autolisi (${aut} min)`, p:`Mescola le farine con ${fmt(water - hold)} g di acqua a ${wT} °C${hold?`, tieni da parte ${hold} g`:""}. Copri e lascia riposare senza sale e senza lievito.`, g:"autolisi"}); t += aut; }
-  steps.push({t, h:"Impasto", p:`${doAut?"Aggiungi":"Mescola farine, " + (R.liq || "acqua").toLowerCase() + " a "+wT+" °C e"} ${levName}${extraTxt.find(x=>/malto|zucchero/.test(x)) ? " e "+extraTxt.filter(x=>/malto|zucchero/.test(x)).join(", ") : ""}. Lavora ${kneadMin} min, ${salt > 0 ? "poi il sale (" + fmt(salt,1) + " g)" : S.style === "maritozzi" ? "poi un pizzico di sale" : "senza sale (la fonte non lo mette)"}${hold?" e a filo l'acqua tenuta da parte":""}${extraTxt.find(x=>/olio|margarina/.test(x)) ? ", per ultimo " + (extraTxt.find(x=>/margarina/.test(x)) ? "la margarina a pezzetti, poco alla volta" : "l'olio a filo") + " ("+extraTxt.filter(x=>/olio|margarina/.test(x)).join(", ")+")" : ""}. ${S.mixer==="planetaria"?"Gancio a velocità bassa, poi media fino a incordatura.":S.mixer==="spirale"?"Spirale: prima velocità 4–5 min finché la farina ha assorbito l'acqua, poi il sale e seconda velocità fino a incordatura (di solito 5–7 min). A fine impasto misura la temperatura: l'obiettivo è 24–26 °C.":S.style==="teglia"||S.style==="lingue"?"Con un cucchiaio o a mano: basta che sia omogeneo, la forza arriva con le pieghe.":dolce?"A mano o in planetaria fino a pasta liscia ed elastica. Lo zucchero la rende appiccicosa: insisti invece di aggiungere farina." + (S.style === "maritozzi" ? " Alla fine incorpora l'uvetta." : ""):S.style==="pizza"?"A mano sul banco fino a pasta liscia ed elastica che non si attacca alle dita: se dopo 15 minuti non lo è ancora, continua qualche minuto.":"Slap & fold o in ciotola fino a pasta liscia."}`, g: (S.mixer==="planetaria"||S.mixer==="spirale") ? "impasto" : "slap"});
+  steps.push({t, h:"Impasto", p:`${doAut?"Aggiungi":"Mescola farine, acqua a "+wT+" °C e"} ${levName}${extraTxt.find(x=>/malto|zucchero/.test(x)) ? " e "+extraTxt.filter(x=>/malto|zucchero/.test(x)).join(", ") : ""}. Lavora ${kneadMin} min, poi il sale (${fmt(salt,1)} g)${hold?" e a filo l'acqua tenuta da parte":""}${extraTxt.find(x=>/olio/.test(x)) ? ", per ultimo l'olio a filo ("+extraTxt.filter(x=>/olio/.test(x)).join(", ")+")" : ""}. ${S.mixer==="planetaria"?"Gancio a velocità bassa, poi media fino a incordatura.":S.mixer==="spirale"?"Spirale: prima velocità 4–5 min finché la farina ha assorbito l'acqua, poi il sale e seconda velocità fino a incordatura (di solito 5–7 min). A fine impasto misura la temperatura: l'obiettivo è 24–26 °C.":S.style==="teglia"||S.style==="lingue"?"Con un cucchiaio o a mano: basta che sia omogeneo, la forza arriva con le pieghe.":S.style==="pizza"?"A mano sul banco fino a pasta liscia ed elastica che non si attacca alle dita: se dopo 15 minuti non lo è ancora, continua qualche minuto.":"Slap & fold o in ciotola fino a pasta liscia."}`, g: (S.mixer==="planetaria"||S.mixer==="spirale") ? "impasto" : "slap"});
   if (PF) steps[steps.length - 1].p = `Unisci ${PF.name} matur${PF.k === "poolish" ? "o" : "a"}. ` + steps[steps.length - 1].p;
   const yeastT = t;
   t += kneadMin;
@@ -1957,14 +1867,14 @@ function compute(){
     /* quante pieghe e ogni quanto: dipende dall'impasto (regola pratica mia, non una norma) */
     const why = [];
     let n = H >= 78 ? 4 : H >= 72 ? 3 : H >= 66 ? 2 : 1;
-    why.push(`acqua al ${hP(H)}%`);
+    why.push(`acqua al ${H}%`);
     if (A.W < 240){ n += 1; why.push(`farina debole (W ≈ ${fmt(A.W)}): serve più sostegno`); }
     else if (A.W >= 330){ n -= 1; why.push(`farina forte (W ≈ ${fmt(A.W)}): la maglia si forma quasi da sola`); }
     else why.push(`forza media (W ≈ ${fmt(A.W)})`);
     if (A.wholeShare >= 0.3){ n -= 1; why.push(`${fmt(A.wholeShare*100)}% integrale: la crusca strappa la maglia, meglio poche pieghe delicate`); }
     if (A.sh(["farro","mono","antico"]) >= 0.4){ n -= 1; why.push("farro o grani antichi: glutine fragile"); }
     if ((S.mixer === "planetaria" || S.mixer === "spirale") && !teg){ n -= 1; why.push(`impasto in ${S.mixer} già incordato`); }
-    n = clamp(n, R.kind === "teglia" && S.style !== "pizza" ? 3 : H >= 70 ? 2 : 1, 5);
+    n = clamp(n, teg && S.style !== "pizza" ? 3 : H >= 70 ? 2 : 1, 5);
     /* le pieghe stanno nella prima metà abbondante della puntata, poi l'impasto deve crescere tranquillo */
     const win = bulkLeft * (teg ? 0.6 : 0.55);
     let gap = clamp(Math.round(win / n / 5) * 5, teg ? 15 : 20, teg ? 30 : 45);
@@ -1981,19 +1891,17 @@ function compute(){
   t = yeastT + Math.max(P.bulk*60, kneadMin + 30);
   const dough = total;
   if (teg){
-    const nPieces = R.piece ? Math.max(1, Math.round(dough / R.piece)) : dolce ? 1 : S.panN;
+    const nPieces = R.piece ? Math.max(1, Math.round(dough / R.piece)) : S.panN;
     const each = dough / nPieces;
-    if (dolce) steps.push({t, h:"Formatura", p: R.shape(nPieces, each, dough), g:"preforma"});
-    else steps.push({t, h:"Staglio", p: "Lo <b>staglio</b> è la divisione dell'impasto in pezzi. " + (S.style==="genovese" ? `Dividi in ${nPieces} ${nPieces>1?"pezzi":"pezzo"} da circa ${fmt(each)} g, adagia nella teglia unta d'olio e allarga appena.` : S.style==="pizza" ? `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g. Arrotonda ognuno stringendolo bene sotto (pirlatura), così la superficie è tesa e liscia. Mettili distanziati in un contenitore o in una cassetta appena unti, chiusi bene perché non facciano la crosta.` : `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g, arrotonda delicatamente e metti in contenitori unti d'olio e chiusi.`), g:"preforma"});
+    steps.push({t, h:"Staglio", p: "Lo <b>staglio</b> è la divisione dell'impasto in pezzi. " + (S.style==="genovese" ? `Dividi in ${nPieces} ${nPieces>1?"pezzi":"pezzo"} da circa ${fmt(each)} g, adagia nella teglia unta d'olio e allarga appena.` : S.style==="pizza" ? `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g. Arrotonda ognuno stringendolo bene sotto (pirlatura), così la superficie è tesa e liscia. Mettili distanziati in un contenitore o in una cassetta appena unti, chiusi bene perché non facciano la crosta.` : `Dividi in ${nPieces} ${nPieces>1?"panetti":"panetto"} da circa ${fmt(each)} g, arrotonda delicatamente e metti in contenitori unti d'olio e chiusi.`), g:"preforma"});
     t += 15;
     if (P.mode === "fridge"){
       steps.push({t, h:`In frigo · ${hm(P.fh)}`, p:`A ${fridgeT()} °C, ben coperto.` + " Qui l'impasto matura: aroma e digeribilità.", g:"appretto", cold:true});
       t += P.fh*60;
-      if (dolce) steps.push({t, h:`Fuori dal frigo · ${hm(P.post)}`, p:"Lievitazione finale a temperatura ambiente, coperti, finché sono quasi raddoppiati. Questo tempo serve: freddi, i dolci non crescono in forno e restano compatti.", g:"appretto"});
-      else steps.push({t, h:`Fuori dal frigo · ${hm(P.post)}`, p:(S.style === "pizza" ? "I panetti restano chiusi a temperatura ambiente finché tornano morbidi, gonfi e rilassati. Questo tempo serve:" : "A temperatura ambiente, coperto, finché l'impasto torna morbido e gonfio. Per le teglie questo tempo serve:") + " freddo l'impasto è rigido, si stende male e si strappa, e qui finisce di lievitare." + (S.style === "pizza" ? "" : " Il pane in cestino invece va in forno direttamente dal frigo."), g:"appretto"});
+      steps.push({t, h:`Fuori dal frigo · ${hm(P.post)}`, p:(S.style === "pizza" ? "I panetti restano chiusi a temperatura ambiente finché tornano morbidi, gonfi e rilassati. Questo tempo serve:" : "A temperatura ambiente, coperto, finché l'impasto torna morbido e gonfio. Per le teglie questo tempo serve:") + " freddo l'impasto è rigido, si stende male e si strappa, e qui finisce di lievitare." + (S.style === "pizza" ? "" : " Il pane in cestino invece va in forno direttamente dal frigo."), g:"appretto"});
       t += P.post*60;
     } else {
-      steps.push({t, h:`${dolce ? "Lievitazione finale" : "Lievitazione dei panetti"} · ${hm(P.app)}`, p: dolce ? "Coperti, a temperatura ambiente, finché sono quasi raddoppiati e morbidi al tocco." : "Coperti, a temperatura ambiente, finché sono gonfi e morbidi.", g:"appretto"});
+      steps.push({t, h:`Lievitazione dei panetti · ${hm(P.app)}`, p:"Coperti, a temperatura ambiente, finché sono gonfi e morbidi.", g:"appretto"});
       t += P.app*60;
     }
     const stesura = {
@@ -2004,12 +1912,11 @@ function compute(){
       lingue:"Rovescia ogni panetto sul banco con semola, allarga con i polpastrelli in una lingua lunga e stretta (circa 15×40 cm), trasferisci su carta forno o pala.",
       pizza:"Un panetto alla volta, sul banco con un velo di farina o semola. Premi con i polpastrelli dal centro verso fuori, lasciando intatto un bordo di 1–2 cm: è il cornicione. Poi allarga a mano fino a 28–32 cm, senza mattarello, che schiaccia l'aria. Condisci e inforna subito."
     }[S.style];
-    if (dolce) steps.push({t: t - 5, h:"Prima di infornare", p: R.finish, g: null});
-    else steps.push({t: t - 20, h:"Stesura", p: stesura + (R.brine ? " " + R.brine(A.F, each) : ""), g: null});
+    steps.push({t: t - 20, h:"Stesura", p: stesura + (R.brine ? " " + R.brine(A.F, each) : ""), g: null});
     { const oi = ovenInfo(true); steps.push({t: t - oi.pre - 5, h:"Accendi il forno", p: oi.fire, g:"cottura"});
     steps.push({t, h:"Cottura", p: oi.bake || R.bake, g:"cottura"}); }
-    t += dolce ? R.bakeMin : S.style === "schiacciata" ? 25 : 15;
-    steps.push({t, h:"Fuori dal forno", p: dolce ? R.after : S.style==="pizza" ? "Taglia e servi subito. Con più pizze, inforna la successiva appena tiri fuori quella prima: la pietra si riscalda in pochi minuti." : S.style==="genovese" ? "Spennella con un filo d'olio. Si mangia tiepida." : "Lascia intiepidire su una griglia: il fondo resta croccante.", g:null});
+    t += S.style === "schiacciata" ? 25 : 15;
+    steps.push({t, h:"Fuori dal forno", p: S.style==="pizza" ? "Taglia e servi subito. Con più pizze, inforna la successiva appena tiri fuori quella prima: la pietra si riscalda in pochi minuti." : S.style==="genovese" ? "Spennella con un filo d'olio. Si mangia tiepida." : "Lascia intiepidire su una griglia: il fondo resta croccante.", g:null});
   } else {
     steps.push({t, h:"Fine puntata: preformatura", p:"La <b>preformatura</b> è una prima forma tonda e morbida, che serve a far riposare l'impasto prima della forma vera. Il volume è cresciuto di circa metà (con lievito madre fino a +75%), la superficie è bombata, ai bordi si vedono bolle. Arrotonda sul banco poco infarinato. Riposo 20 min.", g:"preforma"});
     t += 20;
@@ -2041,7 +1948,7 @@ function compute(){
   if (!S.marks || typeof S.marks !== "object") S.marks = {};
   if (S.marks.Formatura != null && S.marks["Formatura e cestino"] == null){ S.marks["Formatura e cestino"] = S.marks.Formatura; delete S.marks.Formatura; }
   for (const k in S.marks) if (Date.now() - S.marks[k] > 4*86400000) delete S.marks[k];
-  steps.forEach(s => { if (/^(Puntata|Appretto|In frigo|Fuori dal frigo|Lievitazione dei panetti|Lievitazione finale|Freezer)/.test(s.h)){ s.period = true; s.nomark = false; } });
+  steps.forEach(s => { if (/^(Puntata|Appretto|In frigo|Fuori dal frigo|Lievitazione dei panetti|Freezer)/.test(s.h)){ s.period = true; s.nomark = false; } });
   const seenK = {};
   steps.forEach(s => { if (s.t < 0 || s.nomark) return; let k = s.h === "Impasto" ? "lievito" : s.aut ? "autolisi" : s.h.split(" · ")[0]; if (s.fold) k = "fold"; seenK[k] = (seenK[k]||0) + 1; s.k = seenK[k] > 1 ? k + seenK[k] : k; });
   const markedIdx = steps.map((s,i) => s.k && !s.period && S.marks[s.k] != null ? i : -1).filter(i => i >= 0);
@@ -2097,11 +2004,11 @@ function compute(){
       $("#pf-info").innerHTML = PF && ps ? `${PF.k === "poolish" ? "Poolish" : "Biga"}: <b>${fmt(PF.f)} g</b> di farina, <b>${fmt(PF.w)} g</b> di acqua e <b>${fmt(PF.y,2)} g</b> di lievito. ${PF.k === "poolish" ? "Lo" : "La"} prepari alle <b>${clock("00:00", ps.real).s}</b> ed è al punto giusto verso le <b>${clock("00:00", ps.real + PF.h*60).s}</b>, quando fai l'impasto. Farina e acqua del prefermento sono già tolte dall'impasto finale.` : ""; } }
   { const ing = PF ? [{k:"pf-f", n:`${PF.k === "poolish" ? "Poolish" : "Biga"}: farina`, s:"dalle tue farine, in proporzione", g:fmt(PF.f) + " g"}, {k:"pf-w", n:`${PF.k === "poolish" ? "Poolish" : "Biga"}: acqua`, s:"", g:fmt(PF.w) + " g"}, {k:"pf-y", n:`${PF.k === "poolish" ? "Poolish" : "Biga"}: lievito`, s:"", g:fmt(PF.y,2) + " g"}] : [];
     A.rows.forEach(r => ing.push({k:"f-" + r.f.id, n:r.f.n, s:r.f.b, g:fmt(r.g * (PF ? 1 - PF.q/100 : 1)) + " g"}));
-    ing.push({k:"acqua", n:`${R.liq || "Acqua"} a ${wT} °C`, s: hold ? `tieni da parte ${hold} g da aggiungere dopo il sale` : "", g:fmt(water) + " g"});
-    if (salt > 0) ing.push({k:"sale", n:"Sale fino", s:"", g:fmt(salt,1) + " g"});
+    ing.push({k:"acqua", n:`Acqua a ${wT} °C`, s: hold ? `tieni da parte ${hold} g da aggiungere dopo il sale` : "", g:fmt(water) + " g"});
+    ing.push({k:"sale", n:"Sale fino", s:"", g:fmt(salt,1) + " g"});
     if (yeastLev) ing.push({k:"lievito", n:({fresco:"Lievito di birra fresco", secco:"Lievito di birra secco istantaneo", essic:"Lievito madre essiccato"})[S.lev], s:"", g:fmt(yG,1) + " g"});
     else ing.push({k:"madre", n:S.lev === "licoli" ? "Licoli" : "Lievito madre", s:"rinfrescato e al raddoppio", g:fmt(starter) + " g"});
-    extras.forEach((x,i) => ing.push({k:"x" + i, n:x[0], s:"", g:x[1] > 0 ? fmt(x[1]) + " g" : x[2]}));
+    extras.forEach((x,i) => ing.push({k:"x" + i, n:x[0], s:"", g:fmt(x[1]) + " g"}));
     renderSummary({R, teg, A, H, total, ing, steps}); }
   { const bk = steps.find(st => /cottura/i.test(st.h) && !/Accendi/.test(st.h)); window._bakeOff = bk ? bk.t - endMin : 0; }
   const fridgeWin = s => { const v = window._fermV; if (!v || v.w0 == null || v.w1 == null) return "";
@@ -2133,10 +2040,10 @@ function compute(){
     : `<tr><td>${S.lev==="licoli"?"Licoli (100% acqua)":"Lievito madre solido (50% acqua)"}<small>rinfrescato e al raddoppio</small></td><td class="pct">${fmt(P.lmPct)}%</td><td class="g">${fmt(starter)} g</td></tr>`;
   out.innerHTML = `
   <section class="hero" aria-label="Idratazione consigliata">
-    <div class="eyebrow">${dolce ? esc(R.liq) + ", come nella fonte" : "Acqua consigliata"} · ${esc(R.l)}</div>
-    <div class="big"><span class="num">${hP(H)}%</span><span class="sub">${fmt(water + (PF ? PF.w : 0))} g di ${(R.liq || "acqua").toLowerCase()}${PF ? ` (di cui ${fmt(PF.w)} g nel${PF.k === "poolish" ? " poolish" : "la biga"})` : ""}${usesStarter?` (+${fmt(stWater)} g nel ${S.lev==="licoli"?"licoli":"lievito madre"})`:""} su ${fmt(flourTot)} g di farina</span></div>
+    <div class="eyebrow">Acqua consigliata · ${esc(R.l)}</div>
+    <div class="big"><span class="num">${H}%</span><span class="sub">${fmt(water + (PF ? PF.w : 0))} g di acqua${PF ? ` (di cui ${fmt(PF.w)} g nel${PF.k === "poolish" ? " poolish" : "la biga"})` : ""}${usesStarter?` (+${fmt(stWater)} g nel ${S.lev==="licoli"?"licoli":"lievito madre"})`:""} su ${fmt(flourTot)} g di farina</span></div>
     ${hydroChart(lo, hi, H)}
-    <div class="ovr"${dolce ? " hidden" : ""}><label for="in-hover">Vuoi provare un'altra idratazione? ${S.hOver!=null?`<button class="linkish" id="reset-h" style="color:inherit">torna a ${rec}%</button>`:""}</label><input id="in-hover" type="range" min="50" max="95" step="1" value="${H}"></div>
+    <div class="ovr"><label for="in-hover">Vuoi provare un'altra idratazione? ${S.hOver!=null?`<button class="linkish" id="reset-h" style="color:inherit">torna a ${rec}%</button>`:""}</label><input id="in-hover" type="range" min="50" max="95" step="1" value="${H}"></div>
   </section>
 
   <section class="card" aria-labelledby="h-ric">
@@ -2149,12 +2056,11 @@ function compute(){
       <tr class="pf-h"><td colspan="3">Impasto finale</td></tr>` : ""}
       ${A.rows.map(r => `<tr><td>${esc(r.f.n)}<small>${esc(r.f.b)}</small></td><td class="pct">${fmt(r.k*100)}%</td><td class="g">${fmt(r.g * (PF ? 1 - PF.q/100 : 1))} g</td></tr>`).join("")}
       ${PF ? `<tr><td>${PF.k === "poolish" ? "Poolish" : "Biga"} matur${PF.k === "poolish" ? "o" : "a"}<small>tutto quello preparato</small></td><td class="pct"></td><td class="g">${fmt(PF.f + PF.w + PF.y)} g</td></tr>` : ""}
-      <tr><td>${R.liq || "Acqua"}${PF ? `<small>oltre a quella già nel${PF.k === "poolish" ? " poolish" : "la biga"}</small>` : ""}${hold?`<small>di cui ${hold} g da aggiungere dopo il sale</small>`:""}<small>a ${wT} °C per un impasto a ~25 °C</small></td><td class="pct">${hP(H)}%</td><td class="g">${fmt(water)} g</td></tr>
-      ${salt > 0 ? `<tr><td>Sale fino</td><td class="pct">${fmt(saltPct,1)}%</td><td class="g">${fmt(salt,1)} g</td></tr>` : ""}
+      <tr><td>Acqua${PF ? `<small>oltre a quella già nel${PF.k === "poolish" ? " poolish" : "la biga"}</small>` : ""}${hold?`<small>di cui ${hold} g da aggiungere dopo il sale</small>`:""}<small>a ${wT} °C per un impasto a ~25 °C</small></td><td class="pct">${H}%</td><td class="g">${fmt(water)} g</td></tr>
+      <tr><td>Sale fino</td><td class="pct">${fmt(saltPct,1)}%</td><td class="g">${fmt(salt,1)} g</td></tr>
       ${levRow}
-      ${extras.filter(x => !/^Ripieno/.test(x[0])).map(x => `<tr><td>${x[0]}</td><td class="pct">${x[1] > 0 ? x[2] : ""}</td><td class="g">${x[1] > 0 ? fmt(x[1]) + " g" : x[2]}</td></tr>`).join("")}
+      ${extras.map(x => `<tr><td>${x[0]}</td><td class="pct">${x[2]}</td><td class="g">${fmt(x[1])} g</td></tr>`).join("")}
       <tr class="sum"><td>Totale impasto</td><td></td><td class="g">${fmt(total)} g</td></tr>
-      ${extras.filter(x => /^Ripieno/.test(x[0])).map(x => `<tr class="pf-h"><td colspan="3">Ripieno</td></tr><tr><td>${x[0].replace(/^Ripieno: /, "")}</td><td class="pct">${x[2]}</td><td class="g">${fmt(x[1])} g</td></tr>`).join("")}
     </table>
     ${R.brine ? `<p class="small">${R.brine(A.F, total / (S.panN||1))}</p>` : ""}
   </section>
@@ -2337,7 +2243,7 @@ function renderEq(){
   o.innerHTML = OVENS.map(([k,l,sub]) => `<button type="button" class="eqc" data-oven="${k}" aria-pressed="${ov===k}">${EQ_SVG[k]}<b>${l}</b><small>${sub}</small></button>`).join("");
   m.innerHTML = MIXERS.map(([k,l]) => { const tuned = (S.fric||{})[k] != null; const fr = tuned ? S.fric[k] : FRIC_BASE[k];
     return `<button type="button" class="eqc" data-mixer="${k}" aria-pressed="${S.mixer===k}">${EQ_SVG[k]}<b>${l}</b><small>attrito ${fmt(fr)} °C${tuned ? " · tarato" : ""}</small></button>`; }).join("");
-  const R = RECIPES[S.style], teg = R && R.kind !== "pane", oi = ovenInfo(teg);
+  const R = RECIPES[S.style], teg = R && R.kind === "teglia", oi = ovenInfo(teg);
   $("#oven-line").innerHTML = `<span>Preriscaldo</span><b>${oi.pre} min</b><span>Temperatura</span><b>${oi.temp}</b>${teg ? "" : `<p class="ol-bake">Cottura del pane: <b>${crustBake().line}</b></p>`}${oi.warn ? `<p>${oi.warn}</p>` : ""}`;
   const cf = $("#crust-field"); if (cf){ cf.hidden = teg; $("#seg-crust").innerHTML = CRUSTS.map(([k,l,sub]) => `<button type="button" data-crust="${k}" aria-pressed="${(S.crust||"classica")===k}">${l}<small>${sub}</small></button>`).join(""); }
 }
@@ -2345,14 +2251,14 @@ function renderEq(){
    Stima mia, tarata sui tempi delle ricette: pane 900 g a 250 °C mollica cotta in ~38 min e crosta scura in 45–50 (King Arthur);
    focacce e pizze sulla temperatura e i minuti della loro fonte. La crosta colora più in fretta col caldo (circa ×2 ogni 55 °C),
    la mollica del pane dipende soprattutto da quanto è grosso il pezzo. */
-const BAKE_REF = {panbrioche:[180,30], maritozzi:[180,15], cornettimorbidi:[190,18], genovese:[240,14.5], schiacciata:[200,22.5], romana:[180,11], teglia:[250,12.5], lingue:[250,10], pizza:[250,7]};
+const BAKE_REF = {genovese:[240,14.5], schiacciata:[200,22.5], romana:[180,11], teglia:[250,12.5], lingue:[250,10], pizza:[250,7]};
 function bakeRange(){
-  const R = RECIPES[S.style], teg = R.kind !== "pane", po = S.oven === "pizza" && (S.style === "pizza" || S.style === "lingue");
+  const R = RECIPES[S.style], teg = R.kind === "teglia", po = S.oven === "pizza" && (S.style === "pizza" || S.style === "lingue");
   if (po) return {lo:280, hi:480, def: S.style === "pizza" ? 400 : 325};
   return {lo:160, hi:280, def: teg ? (BAKE_REF[S.style] || [250])[0] : 250};
 }
 function bakeModel(T, mass){
-  const R = RECIPES[S.style], teg = R.kind !== "pane", st = S.oven === "pietra" ? 0.92 : 1;
+  const R = RECIPES[S.style], teg = R.kind === "teglia", st = S.oven === "pietra" ? 0.92 : 1;
   const pot = !teg && S.oven !== "pietra", cs = teg ? st : (pot ? 1 : 0.9), ms = teg ? st : (pot ? 1 : 0.95);
   if (!teg){
     const m = (mass || 900) * (S.style === "cassetta" ? 1.15 : 1);
@@ -2369,7 +2275,7 @@ function bakeModel(T, mass){
 const bkMin = x => x < 3 ? `${Math.round(x*60/5)*5} s` : `${Math.round(x)} min`;
 function renderBake(){
   const box = $("#bake-play"); if (!box) return;
-  const R = RECIPES[S.style], teg = R.kind !== "pane", rg = bakeRange(), key = S.style + "|" + (S.oven || "casa");
+  const R = RECIPES[S.style], teg = R.kind === "teglia", rg = bakeRange(), key = S.style + "|" + (S.oven || "casa");
   const T = S.bakeT && S.bakeT.k === key ? clamp(S.bakeT.t, rg.lo, rg.hi) : rg.def;
   box.innerHTML = `<h4>Prova la temperatura</h4>
     <p class="small muted" style="margin:0">Sposta il cursore e guarda come cambiano crosta, mollica e minuti per ${teg ? "la " + R.l.toLowerCase() : "il tuo pane"}. ${teg ? (S.oven === "pietra" ? "Calcolo con la pietra." : "") : S.oven === "pietra" ? "Calcolo <b>su pietra con vapore</b>: la crosta colora prima che nella pentola." : "Calcolo <b>nella pentola di ghisa</b>: 20 minuti chiusa (la crosta resta chiara), poi aperta. Per la cottura su pietra scegli \"Forno con pietra\" qui sopra."}</p>
@@ -2386,7 +2292,7 @@ function renderBake(){
 }
 function drawBake(T){
   const out = $("#bp-out"); if (!out) return;
-  const R = RECIPES[S.style], teg = R.kind !== "pane", rg = bakeRange();
+  const R = RECIPES[S.style], teg = R.kind === "teglia", rg = bakeRange();
   const mass = window._bakeMass, M = bakeModel(T, mass);
   const end = Math.max(M.rec * 1.45, M.c2 * 1.2, M.crumb * 1.35, M.dry * 1.05);
   const pc = x => clamp(x / end * 100, 0, 100);
@@ -2456,7 +2362,7 @@ function hydroChart(lo, hi, H){
     : H > hardH ? "Molto sopra la zona ideale: impasto difficile da gestire, rischia di non tenere la forma."
     : H > hi ? "Sopra la zona ideale: più alveoli, ma l'impasto è più difficile da gestire."
     : "Nella zona ideale per questa farina e questa ricetta.";
-  return `<div class="hchart"><svg viewBox="0 0 340 106" role="img" aria-label="Idratazione ${hP(H)}%, zona ideale ${lo}–${hi}%">
+  return `<div class="hchart"><svg viewBox="0 0 340 106" role="img" aria-label="Idratazione ${H}%, zona ideale ${lo}–${hi}%">
     ${hardL > a ? `<rect class="hc-hard" x="${X0}" y="${Y0}" width="${(x(hardL) - X0).toFixed(1)}" height="${Y1 - Y0}" rx="4"/>` : ""}
     ${hardH < b ? `<rect class="hc-hard" x="${x(hardH).toFixed(1)}" y="${Y0}" width="${(X1 - x(hardH)).toFixed(1)}" height="${Y1 - Y0}" rx="4"/>` : ""}
     <rect class="hc-ok" x="${x(lo).toFixed(1)}" y="${Y0}" width="${(x(hi) - x(lo)).toFixed(1)}" height="${Y1 - Y0}" rx="4"/>
@@ -2464,7 +2370,7 @@ function hydroChart(lo, hi, H){
     <line class="hc-ax" x1="${X0}" x2="${X1}" y1="${Y1}" y2="${Y1}"/>
     ${[50,60,70,80,90].map(v => `<text class="hc-t" x="${x(v).toFixed(1)}" y="${Y1 + 15}" text-anchor="middle">${v}</text>`).join("")}
     <line class="hc-mark" x1="${x(H).toFixed(1)}" x2="${x(H).toFixed(1)}" y1="${Y0 - 2}" y2="${Y1}"/>
-    <rect class="hc-pill" x="${(x(H) - 20).toFixed(1)}" y="${Y1 + 3}" width="40" height="17" rx="8.5"/><text class="hc-pt" x="${x(H).toFixed(1)}" y="${Y1 + 15}" text-anchor="middle">${hP(H)}%</text>
+    <rect class="hc-pill" x="${(x(H) - 20).toFixed(1)}" y="${Y1 + 3}" width="40" height="17" rx="8.5"/><text class="hc-pt" x="${x(H).toFixed(1)}" y="${Y1 + 15}" text-anchor="middle">${H}%</text>
   </svg>
   <div class="c-leg"><span><i class="ok"></i>zona ideale ${lo}–${hi}%</span><span><i class="hard"></i>difficile</span></div>
   <p class="small">${zone}</p></div>`;
@@ -2537,9 +2443,6 @@ function renderFerm(steps, P, yS){
 
 function ovenInfo(teg){
   const ov = S.oven || "casa";
-  if (isDolce()){ const R = RECIPES[S.style];
-    return {pre:25, temp:`${R.bakeT} °C statico`, fire:`Forno statico a ${R.bakeT} °C, ripiano centrale. Bastano 20–25 minuti per scaldarlo.`, bake:R.bake,
-      warn: ov === "pizza" ? "Il forno da pizza è troppo caldo per i dolci: per la cottura uso il forno di casa." : ""}; }
   if (ov === "pietra") return {pre:60, temp:"250 °C", fire:"Al massimo (250 °C) con la pietra refrattaria sul ripiano più basso, per almeno 60 minuti: la pietra ci mette più del forno a scaldarsi."};
   if (ov === "pizza"){
     if (S.style === "pizza") return {pre:40, temp:"380–430 °C", fire:"Accendi il forno da pizza e porta la platea a 380–430 °C (controlla con un termometro a infrarossi). Un forno a legna grande ci mette di più: segui le sue istruzioni.", bake:"Nel forno da pizza con la platea a 380–430 °C: 60–90 secondi, come dice il disciplinare AVPN. Gira la pizza con la pala a metà, perché il lato verso la fiamma cuoce prima."};
@@ -2758,7 +2661,7 @@ function renderSummary(o){
   const peak = fv ? (fv.mB >= 0.92 && fv.mB <= 1.08 ? `Alle ${clk(fv.tB).s}: al picco` : fv.mB < 0.92 ? `Alle ${clk(fv.tB).s}: l'impasto è ancora giovane` : `Alle ${clk(fv.tB).s}: oltre il picco`) : "";
   const bakeLine = teg ? (oi.bake ? oi.bake.split(":")[0] : `Forno a ${oi.temp}: tempi nei passaggi`) : `Cuoci ${crustBake().line} a ${oi.temp}, crosta ${({sottile:"sottile",classica:"classica",rustica:"spessa"})[S.crust || "classica"]}`;
   box.innerHTML = `<section class="card sum" aria-labelledby="h-sum">
-    <div class="sum-h"><div><div class="eyebrow">Riepilogo</div><h3 id="h-sum">${esc(R.l)}</h3><p class="small muted">${fmt(total)} g di impasto · ${(R.liq || "acqua").toLowerCase()} ${hP(H)}% · W ≈ ${fmt(A.W)}</p></div></div>
+    <div class="sum-h"><div><div class="eyebrow">Riepilogo</div><h3 id="h-sum">${esc(R.l)}</h3><p class="small muted">${fmt(total)} g di impasto · acqua ${H}% · W ≈ ${fmt(A.W)}</p></div></div>
     <div class="sum-act"><button type="button" class="btn primary" id="sv-open">Salva ricetta</button><button type="button" class="btn" id="sh-btn">Condividi</button><button type="button" class="btn" id="pr-btn">Stampa</button></div>
     <form id="sv-form" class="sv-form" hidden><label for="sv-name" class="lbl">Nome della ricetta</label><div class="sv-row"><input id="sv-name" type="text" maxlength="40" autocomplete="off"><button type="submit" class="btn primary">Salva</button></div></form>
     <div class="sh-out" id="sh-out" hidden><p class="small">Copia questo testo e mandalo a chi vuoi: il link apre la ricetta nell'app.</p><textarea id="sh-text" rows="6" readonly></textarea></div>
@@ -2785,7 +2688,7 @@ document.addEventListener("change", e => { const c = e.target.closest && e.targe
 /* ===== le mie ricette e ricette condivise ===== */
 const SNAP_SKIP = ["example","start","marks","chk","fric","pane"];
 function snap(){ const o = {}; for (const k in DEFAULT) if (!SNAP_SKIP.includes(k)) o[k] = S[k]; o.foldAdj = S.foldAdj || 0; return JSON.parse(JSON.stringify(o)); }
-let savedR = store.get("bdp_saved", []);
+let savedR = store.get("bdp_saved", []).filter(r => r && r.s && RECIPES[r.s.style]);
 function saveRecipe(name){
   const o = snap(), cust = custom.filter(f => o.rows.some(r => r.id === f.id));
   savedR = [{id: "r" + Date.now().toString(36), n: name, d: Date.now(), s: o, c: cust}, ...savedR].slice(0, 40);
@@ -2806,14 +2709,10 @@ function freshStart(why){
   try{ history.replaceState(null, "", "#impasto"); }catch(_){ location.hash = "impasto"; }
   scrollTo(0, 0); location.reload();
 }
-/* gruppo mostrato in Home: "dolci" solo per i 3 dolci vegani, "salato" per tutto il resto */
-function homeTabNow(){ return S.homeTab || (RECIPES[S.style] && RECIPES[S.style].kind === "dolce" ? "dolci" : "salato"); }
-function inHomeTab(st){ const d = !!(RECIPES[st] && RECIPES[st].kind === "dolce"); return homeTabNow() === "dolci" ? d : !d; }
 function renderSaved(){
   const sec = $("#home-saved-sec"), box = $("#home-saved"); if (!sec || !box) return;
-  const sv = savedR.filter(r => inHomeTab(r.s && r.s.style));
-  sec.hidden = !sv.length;
-  box.innerHTML = sv.map(r => { const R = RECIPES[r.s.style] || RECIPES.pagnotta, F = (r.s.rows || []).reduce((a,x) => a + (x.g || 0), 0), d = new Date(r.d);
+  sec.hidden = !savedR.length;
+  box.innerHTML = savedR.map(r => { const R = RECIPES[r.s.style] || RECIPES.pagnotta, F = (r.s.rows || []).reduce((a,x) => a + (x.g || 0), 0), d = new Date(r.d);
     return `<div class="sv-card"><div><b>${esc(r.n)}</b><small>${esc(R.l)} · ${fmt(F)} g di farina · ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</small></div>
       <div class="sv-btns"><button type="button" class="btn primary" data-sv-open="${r.id}">Apri</button><button type="button" class="linkish" data-sv-del="${r.id}">Elimina</button></div></div>`; }).join("");
 }
@@ -2879,7 +2778,7 @@ function showPhoto(src){
 }
 
 /* ===== diario delle cotture ===== */
-let diary = store.get("bdp_diary", []);
+let diary = store.get("bdp_diary", []).filter(en => en && (!en.s || RECIPES[en.s.style]));
 const DY = {
   rise:[["piatto","Piatto"],["giusto","Giusto"],["esploso","Si è strappato"]],
   crumb:[["fitta","Fitta"],["giusta","Giusta"],["aperta","Molto aperta"]],
@@ -2959,10 +2858,9 @@ document.addEventListener("click", e => {
 let dyAll = false;
 function renderDiary(){
   const sec = $("#home-diary-sec"), box = $("#home-diary"); if (!sec || !box) return;
-  const dyG = diary.filter(en => inHomeTab(en.s && en.s.style));
-  sec.hidden = !dyG.length;
+  sec.hidden = !diary.length;
   const lab = (k, v) => (DY[k].find(x => x[0] === v) || [, v])[1];
-  const list = dyAll ? dyG : dyG.slice(0, 3);
+  const list = dyAll ? diary : diary.slice(0, 3);
   box.innerHTML = list.map(en => { const d = new Date(en.d);
     return `<article class="dy-card">
       <div class="dy-top"><div><b>${esc(en.n)}</b><small>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · ${fmt(en.F)} g di farina · acqua ${en.H}% · W ≈ ${en.W}</small></div><span class="dy-stars" aria-label="${en.r} su 5">${"★".repeat(en.r)}<span>${"★".repeat(5 - en.r)}</span></span></div>
@@ -2972,7 +2870,7 @@ function renderDiary(){
       ${en.note ? `<p class="dy-note">${esc(en.note)}</p>` : ""}
       ${en.tips && en.tips.length ? `<p class="small muted">Per la volta dopo: ${esc(en.tips[0])}</p>` : ""}
       <div class="dy-btns"><button type="button" class="btn" data-dy-redo="${en.id}">Rifai questa ricetta</button><button type="button" class="linkish" data-dy-del="${en.id}">Elimina</button></div>
-    </article>`; }).join("") + (dyG.length > 3 ? `<button type="button" class="linkish" id="dy-all">${dyAll ? "Mostra solo le ultime" : `Vedi tutte (${dyG.length})`}</button>` : "");
+    </article>`; }).join("") + (diary.length > 3 ? `<button type="button" class="linkish" id="dy-all">${dyAll ? "Mostra solo le ultime" : `Vedi tutte (${diary.length})`}</button>` : "");
   loadPhotos(box);
 }
 
@@ -2981,7 +2879,6 @@ const FORMULAS = [
   ["pagnotta","crosta e alveoli","peach"],["filone","lungo e croccante","wheat"],["ciabatta","molto idratata","sand"],["cassetta","morbido, a fette","sky"],
   ["genovese","bassa e unta","olive"],["schiacciata","sottile e croccante","wheat"],["romana","alta e morbida","peach"],["teglia","alveoli grandi","tomato"],["lingue","stese lunghe","sand"],["pizza","tonda, in panetti","olive"]
 ];
-const DOLCI = [["panbrioche","intrecciato in stampo","peach"],["maritozzi","con panna vegetale","sky"],["cornettimorbidi","con marmellata","wheat"]];
 function formulaSvg(k){
   const crust = `<path d="M24 90 C24 50 48 34 80 34 C112 34 136 50 136 90 Q80 100 24 90Z" fill="url(#hp-crust)"/>`;
   const shadow = (rx, cy=96) => `<ellipse cx="80" cy="${cy}" rx="${rx}" ry="6" fill="#000" opacity=".12"/>`;
@@ -2996,9 +2893,6 @@ function formulaSvg(k){
     romana: pan("url(#hp-foc)") + `<g fill="#B87420" opacity=".45"><circle cx="44" cy="60" r="5"/><circle cx="76" cy="58" r="5"/><circle cx="110" cy="62" r="5"/><circle cx="58" cy="80" r="5"/><circle cx="96" cy="80" r="5"/></g><g stroke="#3F7A3A" stroke-width="2.5" stroke-linecap="round"><path d="M64 70 l12 -5"/><path d="M98 70 l10 5"/></g>`,
     teglia: pan("#E3A863") + `<rect x="28" y="47" width="104" height="40" rx="5" fill="#C8361F"/><g fill="#FFF8EA"><circle cx="46" cy="58" r="7"/><circle cx="84" cy="70" r="8"/><circle cx="116" cy="56" r="6"/><circle cx="62" cy="78" r="5"/></g><g fill="#3F7A3A"><ellipse cx="70" cy="56" rx="5" ry="3"/><ellipse cx="104" cy="76" rx="5" ry="3"/></g>`,
     pizza: shadow(62,98) + `<circle cx="80" cy="66" r="44" fill="url(#hp-ciab)"/><circle cx="80" cy="66" r="35" fill="#C8361F" opacity=".9"/><g fill="#FFF8EA"><ellipse cx="66" cy="56" rx="9" ry="7"/><ellipse cx="96" cy="62" rx="8" ry="6.5"/><ellipse cx="74" cy="84" rx="9" ry="6"/><ellipse cx="98" cy="84" rx="6" ry="5"/></g><g fill="#3E7A2C"><path d="M80 66 q7 -9 14 -2 q-7 9 -14 2Z"/><path d="M60 74 q4 -10 13 -6 q-4 10 -13 6Z"/></g>`,
-    panbrioche: shadow(58,98) + `<rect x="26" y="58" width="108" height="38" rx="5" fill="#6E6E73"/><path d="M28 62 Q30 30 56 34 Q66 26 80 32 Q94 26 104 34 Q130 30 132 62Z" fill="url(#hp-crust)"/><g fill="none" stroke="#F8DDB3" stroke-width="3" stroke-linecap="round" opacity=".8"><path d="M50 40 q8 10 0 20"/><path d="M80 36 q8 12 0 24"/><path d="M110 40 q8 10 0 20"/></g><rect x="28" y="60" width="104" height="34" rx="4" fill="#8A8A90"/>`,
-    maritozzi: shadow(64,96) + `<path d="M22 80 Q20 52 80 50 Q140 52 138 80 Q80 92 22 80Z" fill="url(#hp-crust)"/><path d="M30 70 Q80 58 130 70 Q132 82 80 84 Q28 82 30 70Z" fill="#FFFDF6"/><path d="M34 70 q8 -6 16 0 q8 -6 16 0 q8 -6 16 0 q8 -6 16 0 q8 -6 16 0 q8 -6 12 0" fill="none" stroke="#EDE6D6" stroke-width="2"/><g fill="#F4ECDC"><circle cx="40" cy="96" r="0"/></g>`,
-    cornettimorbidi: shadow(62,96) + `<path d="M18 84 Q30 54 80 50 Q130 54 142 84 Q120 74 108 82 Q96 64 80 66 Q64 64 52 82 Q40 74 18 84Z" fill="url(#hp-crust)"/><g stroke="#A4612C" stroke-width="2" fill="none" opacity=".6"><path d="M52 80 Q60 62 80 60"/><path d="M108 80 Q100 62 80 60"/></g><circle cx="80" cy="66" r="5" fill="#E08A2E"/>`,
     lingue: shadow(66,94) + `<path d="M14 82 Q12 66 30 64 L134 58 Q150 60 148 76 Q80 92 14 82Z" fill="url(#hp-ciab)"/><path d="M28 74 L136 66" stroke="#C8361F" stroke-width="7" stroke-linecap="round" opacity=".85"/><g fill="#FFF8EA"><circle cx="50" cy="72" r="4"/><circle cx="92" cy="69" r="4"/><circle cx="120" cy="67" r="3.5"/></g>`
   };
   return `<svg viewBox="0 0 160 120" aria-hidden="true">${map[k] || map.pagnotta}</svg>`;
@@ -3029,10 +2923,6 @@ function renderHomeMain(){
     live.hidden = false;
     live.innerHTML = `<div class="live-h idle"><i></i>Nessun pane in corso</div><div class="live-main"><div><b>Scegli una formula qui sotto</b><span>Quando metti il lievito, qui vedi il prossimo passo e l'ora.</span></div></div>`;
   }
-  { const ht = homeTabNow();
-    $("#home-salato-wrap").hidden = ht !== "salato"; $("#home-dolci-wrap").hidden = ht !== "dolci";
-    document.querySelectorAll("#home-tabs [data-ht]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ht === ht))); }
-  { const dl = $("#home-dolci"); if (dl) dl.innerHTML = DOLCI.map(([k, sub, tone]) => `<button class="f-card ${tone}${S.style === k ? " on" : ""}" type="button" data-formula="${k}">${formulaSvg(k)}<b>${esc(RECIPES[k].l)}</b><span class="sub">${sub}</span></button>`).join(""); }
   fm.innerHTML = FORMULAS.map(([k, sub, tone]) => `<button class="f-card ${tone}${S.style === k ? " on" : ""}" type="button" data-formula="${k}">${formulaSvg(k)}<b>${esc(RECIPES[k].l.replace(" / baguette",""))}</b><span class="sub">${sub}</span></button>`).join("");
   const ids = [...new Set([...S.rows.map(r => r.id), ...custom.map(f => f.id)])].slice(0, 8);
   pa.innerHTML = ids.map(id => flourById(id)).filter(Boolean).map(f => `<button type="button" class="sack-c" data-fs-home="${f.id}">${sackSvg(f)}<small>${esc(f.b)}</small><b>${esc(f.n)}</b><span>W ${f.w ? fmt(wOf(f)) : "≈ " + fmt(Math.round(wOf(f)/10)*10)} · ${fmt(protOf(f),1)}%</span></button>`).join("") + `<button type="button" class="sack-c add" id="home-addflour">+ Aggiungi<br>una farina</button>`;
@@ -3040,9 +2930,8 @@ function renderHomeMain(){
   ti.closest("section").hidden = !tips.length;
   ti.innerHTML = tips.map(([k,t]) => `<div class="note ${k}">${ICON[k]}<p>${t}</p></div>`).join("");
 }
-$("#home-tabs").addEventListener("click", e => { const b = e.target.closest("[data-ht]"); if (!b) return; S.homeTab = b.dataset.ht; renderHome(); });
-[$("#home-formulas"), $("#home-dolci")].forEach(el => el && el.addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
-  S.style = b.dataset.formula; S.homeTab = null; S.hOver = null; markEdited(); $("#fp-segs").hidden = true; $("#fp-change").textContent = "Cambia"; $("#fp-change").setAttribute("aria-expanded", "false"); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(RECIPES[S.style].kind === "dolce" ? `${RECIPES[S.style].l}: ricetta pronta, scegli solo quanti ne fai` : `${RECIPES[S.style].l}: ora scegli le farine`); }));
+$("#home-formulas").addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
+  S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(`${RECIPES[S.style].l}: ora scegli le farine`); });
 $("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
   if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
