@@ -743,8 +743,7 @@ body.sheet-open{overflow:hidden}
 .bp-lim b{font-family:var(--f-num);font-size:1.2rem}
 .bp-lim small{font-size:.74rem;color:var(--muted)}
 .bp-lim .hot{background:var(--warn-bg)}
-.inc-l{margin:4px 0 6px;display:grid;gap:6px;font-size:.9rem}
-.inc-l p{margin:0;padding-left:10px;border-left:3px solid var(--accent-soft)}
+.inc-l{margin:6px 0 0;padding:8px 10px;border-radius:10px;background:var(--accent-soft);font-size:.9rem}
 </style>
 <div id="fsheet" role="dialog" aria-modal="true" hidden><div class="fs-top"><button type="button" id="fsheet-close">‹ Indietro</button></div><div id="fsheet-body"></div></div>
 <div id="cmp-bar" hidden></div>
@@ -793,7 +792,7 @@ body.sheet-open{overflow:hidden}
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 62</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 63</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -1867,19 +1866,15 @@ function compute(){
      Sono dentro il tempo della puntata, che parte dal lievito: fine puntata, dose e orari dopo restano uguali.
      Un pane già iniziato prima di questa versione resta com'era. */
   /* aggiunte nella laminazione: % sul peso della farina, grammi calcolati sulla tua farina (dosi pratiche da forno, non una norma) */
-  const incTxt = F => { const g = (a, b) => `${fmt(Math.round(F*a/100/5)*5)}–${fmt(Math.round(F*b/100/5)*5)} g`;
-    return `<p><b>Aggiunte, sul peso della farina (${fmt(F)} g):</b></p><div class="inc-l">
-      <p><b>Semi</b> (girasole, zucca, sesamo, lino): 10–20%, cioè ${g(10,20)}. Con un mix di semi resta sul 15–20% in tutto. Lino e chia vanno prima in ammollo 1–2 ore nel loro stesso peso d'acqua.</p>
-      <p><b>Frutta secca</b> (noci, nocciole, mandorle): 15–25%, cioè ${g(15,25)}, a pezzi grossi. Tostata 8–10 minuti a 160 °C e fatta raffreddare ha più profumo.</p>
-      <p><b>Olive, uvetta, pomodori secchi</b>: 15–30%, cioè ${g(15,30)}, ben scolati e asciugati. L'uvetta prima ammollata 15 minuti e strizzata.</p>
-      <p><b>Quinoa</b>: sciacquala. Cotta e fredda 10–20% (${g(10,20)}), e allora metti il 3–5% d'acqua in meno nell'impasto; oppure tostata e ammollata 2–4 ore.</p></div>
-      <p class="small muted">Oltre queste dosi la maglia regge male e il pane resta basso. Le aggiunte non cambiano la dose di lievito né gli orari.</p>`; };
+  /* aggiunte nella laminazione: solo i grammi sulla tua farina; le spiegazioni sono nella guida "Laminazione" */
+  const incTxt = F => { const g = (x, y) => `${fmt(Math.round(F*x/100/5)*5)}–${fmt(Math.round(F*y/100/5)*5)} g`;
+    return `<p class="inc-l"><b>Aggiunte per ${fmt(F)} g di farina:</b> semi ${g(10,20)} · noci o nocciole ${g(15,25)} · olive, uvetta o pomodori secchi ${g(15,30)}. Come prepararle: tocca "Come si fa".</p>`; };
   const LAM_FROM = Date.parse("2026-12-06T09:00:00Z");
   const lamOn = !teg && fold !== "none" && (P.bulk*60 - kneadMin) >= 150 && !(S.marks && S.marks.lievito != null && S.marks.lievito < LAM_FROM);
   if (lamOn){
     steps.push({t, h:"Riposo del glutine (30 min)", p:"Lascia l'impasto coperto nel contenitore almeno 30 minuti: il glutine si rilassa e dopo si stende sottile senza strapparsi. La lievitazione è già partita quando hai messo il lievito, quindi questo riposo conta già come puntata.", g:null});
     t += 30;
-    steps.push({t, h:"Laminazione", p:"Bagna appena il banco, rovescia l'impasto e allargalo piano con le mani in un rettangolo sottile, quasi trasparente, senza strapparlo. Se vuoi aggiungere ingredienti, spargili ora sulla superficie (dosi qui sotto). Ripiega in tre nel senso della lunghezza, poi in tre nell'altro senso, e rimetti nel contenitore coperto. Se si strappa, lascialo riposare altri 15 minuti e riprova." + incTxt(A.F), g:"laminazione"});
+    steps.push({t, h:"Laminazione", p:"Bagna appena il banco, rovescia l'impasto e allargalo piano con le mani in un rettangolo sottile, quasi trasparente, senza strapparlo. Se vuoi aggiungere ingredienti, spargili ora sulla superficie. Ripiega in tre nel senso della lunghezza, poi in tre nell'altro senso, e rimetti nel contenitore coperto. Se si strappa, lascialo riposare altri 15 minuti e riprova." + incTxt(A.F), g:"laminazione"});
     t += 10;
   }
   const foldStart = t;
@@ -3157,7 +3152,16 @@ const G_TEC = [
   {id:"stretch", t:"Stretch & fold in ciotola", s:"La piega base durante la puntata", when:"Nella prima metà della puntata: 3–4 serie, una ogni 30 minuti. Per idratazioni medie, 66–75%.", body:() => panels(ILL.stretch) + `<p>Ogni serie dà forza senza impastare. Smetti quando l'impasto tiene la forma e resiste allo stiramento.</p>` + prat},
   {id:"coil", t:"Coil fold", s:"Per impasti molto idratati", when:"Per impasti oltre il 75%: 3–4 serie ogni 30 minuti, nella prima metà della puntata.", body:() => panels(ILL.coil) + `<p>Più delicata dello stretch & fold: non strappa e non sgonfia. Bagna le mani ogni volta, mai farina.</p>` + prat},
   {id:"lettera", t:"Pieghe a tre sul banco", s:"Per impasti più sodi", when:"Per impasti sotto il 66%, o quando vuoi controllare bene la forza: 2–3 serie ogni 30–45 minuti.", body:() => panels(ILL.lettera) + prat},
-  {id:"laminazione", t:"Laminazione", s:"Una piega sola che dà molta forza", when:"Una volta, al posto della prima serie di pieghe. Ideale per inserire semi, olive, noci.", body:() => panels(ILL.laminazione) + `<p>Se l'impasto si strappa mentre lo allarghi, non è ancora pronto: fallo riposare 15 minuti e riprova.</p>` + prat},
+  {id:"laminazione", t:"Laminazione", s:"Una piega sola che dà molta forza", when:"Una volta, al posto della prima serie di pieghe. Ideale per inserire semi, olive, noci.", body:() => panels(ILL.laminazione) + `<p>Se l'impasto si strappa mentre lo allarghi, non è ancora pronto: fallo riposare 15 minuti e riprova.</p>
+    <h4>Aggiunte: quanto e come</h4>
+    <p>Le dosi sono in percentuale sul peso della farina; nel passo "Laminazione" del programma trovi già i grammi per la tua farina.</p>
+    <ul>
+      <li><b>Semi</b> (girasole, zucca, sesamo, lino): 10–20%. Con un mix di semi resta sul 15–20% in tutto. Lino e chia vanno prima in ammollo 1–2 ore nel loro stesso peso d'acqua.</li>
+      <li><b>Frutta secca</b> (noci, nocciole, mandorle): 15–25%, a pezzi grossi. Tostata 8–10 minuti a 160 °C e fatta raffreddare ha più profumo.</li>
+      <li><b>Olive, uvetta, pomodori secchi</b>: 15–30%, ben scolati e asciugati. L'uvetta prima ammollata 15 minuti e strizzata.</li>
+      <li><b>Quinoa</b>: sciacquala. Cotta e fredda 10–20%, e allora metti il 3–5% d'acqua in meno nell'impasto; oppure tostata e ammollata 2–4 ore.</li>
+    </ul>
+    <p>Oltre queste dosi la maglia regge male e il pane resta basso. Le aggiunte non cambiano la dose di lievito né gli orari. Sono dosi pratiche da forno, non una norma.</p>` + prat},
   {id:"bulk", t:"Leggere la puntata (bulk)", s:"Quando è finita la prima lievitazione", body:() => panels(ILL.bulk) + `
     <ul><li>Usa un contenitore a pareti dritte: vedere la crescita è il modo più sicuro.</li>
     <li>Con lievito di birra punta a circa +50%, con lievito madre +50–75%. Superficie bombata, bolle sui lati e sul fondo, l'impasto trema se muovi il contenitore.</li>
