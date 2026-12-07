@@ -1431,24 +1431,27 @@ function makePlan(lev, A, overheadH){
   else if (ct && fh < ct - 0.2) res.why = `La farina regge circa ${hm(maxFh)} di frigo oltre alla puntata, non ${ct} ore: accorcio il frigo.`;
   return finish();
   /* notte (o due notti) in frigo.
-     Ora automatica: puntata breve, frigo pieno, infornata all'ora comoda (10, o 19 per le teglie). Se iniziando adesso non ci si arriva,
-     accorcio il frigo fino a circa 10 ore (un po' più di lievito); se non basta ancora, sposto l'infornata più avanti.
+     Ora automatica: inizio adesso con la maturazione ideale per la farina (puntata breve + frigo ideale) e l'infornata è l'ora che ne risulta.
      Ora scelta da te: tengo l'ora e calcolo puntata e frigo per arrivare al picco proprio a quell'ora, e la dose di lievito segue.
      Se c'è tempo in più tengo il programma pieno e sposto l'inizio più avanti (come prima).
      Se il tempo è poco accorcio prima il frigo (fino a 10 ore), poi la puntata, poi il frigo fino a 6 ore: sempre con più lievito.
      Solo sotto il minimo assoluto dico che è troppo presto. */
   function fridgeNight(){
     const rbPref = rb, rbMin = Math.min(rbPref, starter ? 3 : 1);
-    const fhPref = Math.min(wantFh, maxFh);
+    /* frigo ideale per una notte secondo la forza della miscela: W 250 circa 10 h, W 300 circa 13 h, W 350 e oltre circa 16 h.
+       Due notti: circa 38 h. Mai oltre quanto regge la farina */
+    const fhIdeal = S.endDay === 1 ? clamp(10 + (A.W - 250)*0.06, 10, 16) : wantFh;
+    const fhPref = Math.min(fhIdeal, maxFh);
     const fhSoft = Math.min(S.endDay === 1 ? 10 : 30, fhPref), fhHard = Math.min(6, fhSoft);
     const avail = (target - now)/60 - overheadH - post;
     const hh = m => at(m).split(" ")[0];
     let b = rbPref, h = fhPref, tgt = target;
     if (S.ovenAt == null){
-      if (avail >= rbPref + fhPref) h = fhPref;
-      else if (avail >= rbPref + fhSoft) h = avail - rbPref;
-      else { h = fhSoft; tgt = now + (overheadH + b + h + post)*60;
-        res.why = `Iniziando adesso, con la puntata e una notte di frigo inforni alle ${hh(tgt)}${Math.floor(tgt/1440) !== Math.floor(target/1440) ? " di " + dayW(Math.floor(tgt/1440)) : ""}. Se vuoi infornare prima, scrivi tu l'ora in "Voglio infornare alle": accorcio i tempi e aumento il lievito.`; }
+      /* ora automatica: parto da adesso con la maturazione ideale per questa farina (puntata breve + frigo ideale + eventuale fuori frigo)
+         e l'ora di infornata è quella che ne viene fuori. Solo se cadrebbe prima delle 7 del giorno scelto ti dico di iniziare più tardi */
+      h = fhPref;
+      const earliest = S.endDay*1440 + 7*60;
+      tgt = Math.max(now + (overheadH + b + h + post)*60, earliest);
     } else {
       /* la dose ha un tetto (3% di fresco, 40% di madre): sotto queste ore equivalenti il lievito non basta più a recuperare.
          In quel caso sposto ore dal frigo alla puntata in cucina, che lievita molto di più */
@@ -1686,7 +1689,7 @@ function compute(){
     <p class="small dose-why">${(() => {
       const amt = yeastLev ? `${fmt(yG,1)} g` : `${fmt(starter)} g di ${S.lev === "licoli" ? "licoli" : "lievito madre"} (${fmt(P.lmPct)}%)`;
       const time = P.mode === "fridge" ? `${hm(P.bulk + (P.post||0))} in cucina a ${T} °C e ${hm(P.fh)} in frigo a ${fridgeT()} °C` : `circa ${hm(P.use)} di lievitazione a ${T} °C`;
-      const auto = S.ovenAt == null && !P.locked && !P.own ? ` L'ora di infornata l'ho scelta io, con una lievitazione media: né troppo veloce (poco sapore) né troppo lunga. Se scegli tu l'ora, la dose si adatta.` : "";
+      const auto = S.ovenAt == null && !P.locked && !P.own ? (P.mode === "fridge" && S.endDay > 0 ? ` L'ora di infornata è adesso più la maturazione ideale per la tua farina (W ≈ ${fmt(A.W)}): puntata breve e ${hm(P.fh)} di frigo. Se scegli tu l'ora, ricalcolo dose e tempi per arrivare al picco a quell'ora.` : ` L'ora di infornata l'ho scelta io, con una lievitazione media: né troppo veloce (poco sapore) né troppo lunga. Se scegli tu l'ora, la dose si adatta.`) : "";
       return `<b>Perché ${amt}:</b> hai ${time}, cioè l'equivalente di ${fmt(P.eq,1)} ore a 24 °C. Più ore o più caldo vuol dire meno lievito.${auto}`; })()}</p>
     ${wHot ? `<p class="small water-hot"><b>Acqua a 35 °C, non di più.</b> Con la farina a ${FT} °C servirebbe acqua a ${wHot.need} °C per avere l'impasto a 25 °C, ma oltre i 35 °C il lievito soffre. Con acqua a 35 °C l'impasto viene a circa ${wHot.dough} °C e parte un po' più piano.${wHot.cold ? ` Meglio: tira fuori la farina dal frigo 1–2 ore prima, così arriva almeno a ${Math.round(wHot.flour)} °C.` : ` Se puoi, scalda un po' la cucina o lascia l'impasto in un posto tiepido.`}</p>` : ""}
     ${cmpBox}
@@ -2167,7 +2170,7 @@ function compute(){
     <div class="g-body">
       <p><b>Dati delle farine.</b> Proteine e W vengono dalle schede dei mulini, dalle etichette o dai loro distributori (vedi la scheda di ogni farina). Dove manca il W lo stimo dalle proteine.</p>
       <p><b>Acqua.</b> Nessun ente pubblica una tabella "W → acqua per il pane di casa": l'assorbimento al farinografo misura un impasto standard. Per il pane uso una regola pratica (più forza e più crusca = più acqua; semola e segale bevono di più, farro e grani antichi meno). Per focacce e pizze parto dall'idratazione della ricetta citata e la correggo in base alla tua miscela.</p>
-      <p><b>Programma.</b> <b>Oggi</b>: tutto a temperatura ambiente, con il tempo consigliato per il tuo lievito e la tua cucina. <b>Domani</b>: puntata breve (2,5 h equivalenti a 24 °C col birra, 4 col madre), circa 14 ore in frigo e infornata alle 10 (alle 19 per focacce e pizze). Se inizi tardi (ad esempio alle 18) accorcio il frigo fino a circa 10 ore con un po' più di lievito, così inforni comunque la mattina. Se scegli tu l'ora di infornata, la tengo e ricalcolo puntata, frigo e dose per arrivare al picco proprio a quell'ora: se il tempo è poco accorcio prima il frigo, poi la puntata (fino a 1 ora col birra, 3 col madre), poi il frigo fino a 6 ore. Solo sotto questo minimo ti dico che è troppo presto. <b>Dopodomani</b>: come domani ma fino a circa 38 ore di frigo, se la farina le regge. <b>Oggi con frigo</b>: puntata in cucina (piena se c'è tempo, più corta e con più lievito se vuoi infornare presto), formi, poi 4–8 ore di appretto in frigo e inforni la sera (dalle 19) direttamente dal frigo. In frigo uso la temperatura che metti tu (misurala con un termometro in un bicchiere d'acqua lasciato una notte in frigo): le prime 3 ore l'impasto si sta ancora raffreddando e conto la media tra cucina e frigo, poi la temperatura del frigo, sempre con lo stesso 9% per grado. È una mia approssimazione.</p>
+      <p><b>Programma.</b> <b>Oggi</b>: tutto a temperatura ambiente, con il tempo consigliato per il tuo lievito e la tua cucina. <b>Domani</b>: puntata breve (2,5 h equivalenti a 24 °C col birra, 4 col madre), poi il frigo ideale per la tua farina (circa 10 ore con W 250, 13 con W 300, 16 con W 350 o più) e, per focacce e pizze, il tempo fuori frigo. Se non scegli tu l'ora, parto da adesso e l'ora di infornata è quella che ne risulta (se cadesse prima delle 7 ti dico di iniziare più tardi). Se scegli tu l'ora di infornata, la tengo e ricalcolo puntata, frigo e dose per arrivare al picco proprio a quell'ora: se il tempo è poco accorcio prima il frigo (fino a 10 ore), poi la puntata (fino a 1 ora col birra, 3 col madre), poi il frigo fino a 6 ore. Solo sotto questo minimo ti dico che è troppo presto. <b>Dopodomani</b>: come domani ma fino a circa 38 ore di frigo, se la farina le regge. <b>Oggi con frigo</b>: puntata in cucina (piena se c'è tempo, più corta e con più lievito se vuoi infornare presto), formi, poi 4–8 ore di appretto in frigo e inforni la sera (dalle 19) direttamente dal frigo. In frigo uso la temperatura che metti tu (misurala con un termometro in un bicchiere d'acqua lasciato una notte in frigo): le prime 3 ore l'impasto si sta ancora raffreddando e conto la media tra cucina e frigo, poi la temperatura del frigo, sempre con lo stesso 9% per grado. È una mia approssimazione.</p>
       <p><b>Quanto è affidabile la dose.</b> Nessun ente certifica la dose di lievito per un dato tempo: ci sono tabelle di manuali e di panificatori, e per la notte in frigo danno numeri anche 2–3 volte diversi tra loro. Per questo la prova che conta è l'impasto: il volume indicato a fine puntata e il dito infarinato all'appretto. Se usi una tua dose che sai che funziona, scrivila in "Uso già una mia dose": tengo i tuoi grammi e ricalcolo le ore, così dose e tempi restano coerenti.</p>
       <p><b>Lievito.</b> Il tempo si accorcia di circa il 9% per ogni grado in più. Il modello è tarato sulla tabella dei lieviti per poolish del manuale Zanichelli (15 g/kg per 4–5 h, 3 g/kg per 10–12 h). Secco istantaneo = 35% del fresco, secco attivo = 50% (American Society of Baking). Il lievito madre parte dal 20% per circa 8 ore (Giorilli e Bonci su Dissapore).</p>
       <p><b>Frigo: confronto con le fonti.</b> Harold McGee: in frigo il lievito impiega circa 10 volte di più che a temperatura ambiente calda; il mio modello dà un rapporto simile (a 4 °C circa 1/6 di un'ora a 24 °C, circa 1/8 rispetto a 27 °C). Dan DiMuzio (<i>Bread Baking</i>, riportato su The Fresh Loaf) scende dallo 0,7% allo 0,2–0,4% di lievito istantaneo quando l'appretto si fa in frigo; King Arthur consiglia circa 1 cucchiaino di istantaneo al posto di una bustina (2¼) per una lievitazione lunga o notturna. Mike Avery (Sourdough Home), panificatore professionista, invece usa dosi anche più alte per l'appretto in frigo a 3–4 °C. Fonti italiane: la pizza in teglia di Gabriele Bonci (riportata da un blog di Giallozafferano) usa 3 g di fresco su 500 g, cioè 6 g/kg, con circa 1 ora e mezza fuori e 24 ore di frigo; Lievitomania indica 1,5–5 g/kg per 24 ore in frigo a 4–7 °C e 0,5–1 g/kg per 24 ore a 18–20 °C. Di Piergiorgio Giorilli ho trovato pubblicata la biga (lievito fresco 1% sulla farina della biga, idratazione 44–45%, circa 18 ore a 18 °C), ma nessuna dose per il pane in frigo. Le fonti non sono d'accordo tra loro: le mie dosi per una notte in frigo (circa 0,6% di fresco, cioè 0,2% di istantaneo) stanno nella fascia di DiMuzio, la più prudente. Rispetto a un impasto diretto classico in giornata (2–3 ore, circa 2% di fresco) sono circa un terzo; rispetto al mio "oggi", che è già una lievitazione lenta di 6–7 ore, la differenza è più piccola.</p>
