@@ -493,13 +493,6 @@ body.sheet-open{overflow:hidden}
 .f-card .sub{font-size:.8rem;color:var(--muted)}
 .f-card.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .peach{background:var(--t-peach)} .wheat{background:var(--t-wheat)} .sand{background:var(--t-sand)} .olive{background:var(--t-olive)} .tomato{background:var(--t-tomato)} .sky{background:var(--t-sky)}
-.pantry{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
-.sack-c{flex:none;width:122px;border:0;font:inherit;color:var(--ink);background:var(--surface);border-radius:20px;padding:10px;display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;box-shadow:0 1px 0 var(--line)}
-.sack-c .sack{width:64px;height:80px;filter:none}
-.sack-c small{font-size:.66rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
-.sack-c b{font-size:.9rem;line-height:1.15}
-.sack-c span{font-family:var(--f-num);font-size:.7rem;color:var(--muted)}
-.sack-c.add{border:2px dashed var(--line);background:transparent;box-shadow:none;align-content:center;color:var(--accent);font-weight:800}
 #v-home{gap:22px}
 /* righe farina colorate */
 .flour-row select{box-shadow:inset 6px 0 0 var(--dot,#ddd)}
@@ -790,9 +783,8 @@ body.sheet-open{overflow:hidden}
     <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
     <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
-    <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 64</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 65</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -2974,7 +2966,7 @@ function renderHome(){
   try{ renderHomeMain(); }catch(e){ console.error(e); }
 }
 function renderHomeMain(){
-  const live = $("#home-live"), fm = $("#home-formulas"), pa = $("#home-pantry"), ti = $("#home-tips");
+  const live = $("#home-live"), fm = $("#home-formulas"), ti = $("#home-tips");
   if (!live) return;
   const d = window._day;
   if (d && d.started){
@@ -2994,16 +2986,12 @@ function renderHomeMain(){
     live.innerHTML = `<div class="live-h idle"><i></i>Nessun pane in corso</div><div class="live-main"><div><b>Scegli una formula qui sotto</b><span>Quando metti il lievito, qui vedi il prossimo passo e l'ora.</span></div></div>`;
   }
   fm.innerHTML = FORMULAS.map(([k, sub, tone]) => `<button class="f-card ${tone}${S.style === k ? " on" : ""}" type="button" data-formula="${k}">${formulaSvg(k)}<b>${esc(RECIPES[k].l.replace(" / baguette",""))}</b><span class="sub">${sub}</span></button>`).join("");
-  const ids = [...new Set([...S.rows.map(r => r.id), ...custom.map(f => f.id)])].slice(0, 8);
-  pa.innerHTML = ids.map(id => flourById(id)).filter(Boolean).map(f => `<button type="button" class="sack-c" data-fs-home="${f.id}">${sackSvg(f)}<small>${esc(f.b)}</small><b>${esc(f.n)}</b><span>W ${f.w ? fmt(wOf(f)) : "≈ " + fmt(Math.round(wOf(f)/10)*10)} · ${fmt(protOf(f),1)}%</span></button>`).join("") + `<button type="button" class="sack-c add" id="home-addflour">+ Aggiungi<br>una farina</button>`;
   const tips = d && d.notes ? d.notes : [];
   ti.closest("section").hidden = !tips.length;
   ti.innerHTML = tips.map(([k,t]) => `<div class="note ${k}">${ICON[k]}<p>${t}</p></div>`).join("");
 }
 $("#home-formulas").addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
   S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(`${RECIPES[S.style].l}: ora scegli le farine`); });
-$("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
-  if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
   if (!$("#v-home").hidden) renderHome();
   /* aggiorna la linea "adesso" del grafico mentre il pane è in corso, ma mai mentre stai scrivendo o scegliendo un orario */
