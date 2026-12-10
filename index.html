@@ -457,8 +457,8 @@ body.sheet-open{overflow:hidden}
 #fric-info .linkish{font-size:inherit}
 
 /* ===== v4: home, mix, attrezzatura, tempi ===== */
-.tabs-in{grid-template-columns:repeat(5,1fr)}
-.tab{font-size:.7rem}
+.tabs-in{grid-template-columns:repeat(6,1fr)}
+.tab{font-size:.66rem}
 :root{--t-peach:#F6D9BF; --t-wheat:#F1E2B8; --t-sand:#EADCC6; --t-olive:#DDE5C2; --t-tomato:#F5CFC4; --t-sky:#D6E3EA}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--t-peach:#3A2618; --t-wheat:#352C17; --t-sand:#30261C; --t-olive:#262D19; --t-tomato:#3A1E19; --t-sky:#1C272D} }
 :root[data-theme="dark"]{--t-peach:#3A2618; --t-wheat:#352C17; --t-sand:#30261C; --t-olive:#262D19; --t-tomato:#3A1E19; --t-sky:#1C272D}
@@ -782,9 +782,8 @@ body.sheet-open{overflow:hidden}
     <div class="live" id="home-live"></div>
     <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
-    <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 65</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 66</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -909,6 +908,16 @@ body.sheet-open{overflow:hidden}
     <div class="view" id="g-tecnica"></div>
   </section>
 
+  <!-- DIARIO -->
+  <section class="view" id="v-diario" aria-labelledby="h-diario" hidden>
+    <div>
+      <h2 id="h-diario">Diario delle cotture</h2>
+      <p class="lede">I pani che hai sfornato, con voto, foto e un consiglio per la volta dopo.</p>
+    </div>
+    <p class="small muted" id="diary-empty" hidden>Non hai ancora salvato nessuna cottura. Dopo aver sfornato, vai in Impasto → Riepilogo e segna com'è venuto: lo ritrovi qui.</p>
+    <div class="diary" id="diary-list"></div>
+  </section>
+
   <!-- LIEVITI -->
   <section class="view" id="v-lieviti" aria-labelledby="h-lieviti" hidden>
     <div>
@@ -926,6 +935,7 @@ body.sheet-open{overflow:hidden}
     <button class="tab" data-view="impasto" type="button"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 3.6-7 8-7s8 3 8 7c0 2-1.5 3-3 3H7c-1.5 0-3-1-3-3z"/><path d="M8 11.5c1-1.2 2-1.2 3 0M13 11.5c1-1.2 2-1.2 3 0"/></svg>Impasto</button>
     <button class="tab" data-view="farine" type="button"><svg viewBox="0 0 24 24"><path d="M12 21V8"/><path d="M12 12c-2-0.5-3.5-2-3.5-4 2 .3 3.5 1.8 3.5 4zM12 12c2-.5 3.5-2 3.5-4-2 .3-3.5 1.8-3.5 4zM12 16.5c-2-.5-3.5-2-3.5-4 2 .3 3.5 1.8 3.5 4zM12 16.5c2-.5 3.5-2 3.5-4-2 .3-3.5 1.8-3.5 4zM12 7.5c-1-1-1-2.6 0-4.5 1 1.9 1 3.5 0 4.5z"/></svg>Farine</button>
     <button class="tab" data-view="tecnica" type="button"><svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v4.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L7 13.5"/></svg>Tecnica</button>
+    <button class="tab" data-view="diario" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18M11 8h4M11 12h4"/></svg>Diario</button>
     <button class="tab" data-view="lieviti" type="button"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v3.5a6 6 0 0 0-3 5.2V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7.3a6 6 0 0 0-3-5.2V3"/><circle cx="10.5" cy="14" r="1.2"/><circle cx="14" cy="16.5" r="1"/><circle cx="13.5" cy="12" r=".8"/></svg>Lieviti</button>
   </div>
 </nav>
@@ -2874,7 +2884,7 @@ function renderDiaryForm(){
   const seg = (k) => `<div class="seg dy-seg" data-dk="${k}">${DY[k].map(([v,l]) => `<button type="button" data-dv="${v}" aria-pressed="${dyForm[k] === v}">${l}</button>`).join("")}</div>`;
   box.innerHTML = `<section class="card dy" aria-labelledby="h-dy">
     <div class="sect-h"><h3 id="h-dy">Com'è venuto?</h3><span class="muted small">diario delle cotture</span></div>
-    <p class="small muted">Dopo averlo assaggiato segna com'è venuto: lo ritrovi in Home, con la ricetta da rifare e un consiglio per la volta dopo.</p>
+    <p class="small muted">Dopo averlo assaggiato segna com'è venuto: lo ritrovi nel Diario, con la ricetta da rifare e un consiglio per la volta dopo.</p>
     <div class="field"><span class="lbl">Voto</span><div class="stars" role="radiogroup" aria-label="Voto">${[1,2,3,4,5].map(i => `<button type="button" role="radio" aria-checked="${dyForm.r === i}" aria-label="${i} su 5" data-star="${i}" class="${i <= dyForm.r ? "on" : ""}">★</button>`).join("")}</div></div>
     <div class="field"><span class="lbl">Sviluppo</span>${seg("rise")}</div>
     <div class="field"><span class="lbl">Mollica</span>${seg("crumb")}</div>
@@ -2919,8 +2929,8 @@ document.addEventListener("click", e => {
 });
 let dyAll = false;
 function renderDiary(){
-  const sec = $("#home-diary-sec"), box = $("#home-diary"); if (!sec || !box) return;
-  sec.hidden = !diary.length;
+  const box = $("#diary-list"), empty = $("#diary-empty"); if (!box) return;
+  if (empty) empty.hidden = diary.length > 0;
   const lab = (k, v) => (DY[k].find(x => x[0] === v) || [, v])[1];
   const list = dyAll ? diary : diary.slice(0, 3);
   box.innerHTML = list.map(en => { const d = new Date(en.d);
@@ -2962,7 +2972,6 @@ function formulaSvg(k){
 /* la Home si disegna sempre: anche con una ricetta vuota (dopo "Nuova ricetta") e anche se una parte va in errore */
 function renderHome(){
   try{ renderSaved(); }catch(e){ console.error(e); }
-  try{ renderDiary(); }catch(e){ console.error(e); }
   try{ renderHomeMain(); }catch(e){ console.error(e); }
 }
 function renderHomeMain(){
@@ -3000,11 +3009,12 @@ setInterval(() => {
 }, 60000);
 
 /* ===== navigazione ===== */
-const VIEWS = ["home","impasto","farine","tecnica","lieviti"];
+const VIEWS = ["home","impasto","farine","tecnica","diario","lieviti"];
 function go(v, noHash){
   if (!VIEWS.includes(v)) v = "home";
   VIEWS.forEach(x => { $("#v-"+x).hidden = x !== v; });
   if (v === "home") renderHome();
+  if (v === "diario"){ try{ renderDiary(); }catch(e){ console.error(e); } }
   $$(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === v ? "page" : "false"));
   if (!noHash && location.hash !== "#"+v) { try{ history.replaceState(null, "", "#"+v); }catch(e){ location.hash = v; } }
   window.scrollTo(0,0);
