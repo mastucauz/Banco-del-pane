@@ -367,6 +367,13 @@ details.g{border:0;border-radius:18px;box-shadow:0 1px 0 var(--line)}
 .tl.done .dot::before{background:var(--good);border-color:var(--good)}
 .tl.next .b h4{color:var(--accent)}
 .tl.next .t{color:var(--accent);font-weight:700}
+/* v67: la puntata abbraccia le pieghe con una parentesi laterale e si spunta in fondo */
+.tl.br{position:relative}
+.tl.br::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;border-left:3px solid var(--crust);opacity:.75}
+.tl.br-start::before{top:10px;border-top:3px solid var(--crust);border-top-left-radius:5px}
+.tl.br-end::before{bottom:auto;height:24px;border-bottom:3px solid var(--crust);border-bottom-left-radius:5px}
+.tl.br-end .b h4{font-size:.92rem}
+.tl.br-end .dot::before{border-radius:3px}
 .tl.next .dot::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
 
 /* solo verticale: su iPhone non si può bloccare la rotazione, quindi in orizzontale chiedo di girare il telefono */
@@ -457,8 +464,8 @@ body.sheet-open{overflow:hidden}
 #fric-info .linkish{font-size:inherit}
 
 /* ===== v4: home, mix, attrezzatura, tempi ===== */
-.tabs-in{grid-template-columns:repeat(5,1fr)}
-.tab{font-size:.7rem}
+.tabs-in{grid-template-columns:repeat(6,1fr)}
+.tab{font-size:.66rem}
 :root{--t-peach:#F6D9BF; --t-wheat:#F1E2B8; --t-sand:#EADCC6; --t-olive:#DDE5C2; --t-tomato:#F5CFC4; --t-sky:#D6E3EA}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--t-peach:#3A2618; --t-wheat:#352C17; --t-sand:#30261C; --t-olive:#262D19; --t-tomato:#3A1E19; --t-sky:#1C272D} }
 :root[data-theme="dark"]{--t-peach:#3A2618; --t-wheat:#352C17; --t-sand:#30261C; --t-olive:#262D19; --t-tomato:#3A1E19; --t-sky:#1C272D}
@@ -493,13 +500,6 @@ body.sheet-open{overflow:hidden}
 .f-card .sub{font-size:.8rem;color:var(--muted)}
 .f-card.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .peach{background:var(--t-peach)} .wheat{background:var(--t-wheat)} .sand{background:var(--t-sand)} .olive{background:var(--t-olive)} .tomato{background:var(--t-tomato)} .sky{background:var(--t-sky)}
-.pantry{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
-.sack-c{flex:none;width:122px;border:0;font:inherit;color:var(--ink);background:var(--surface);border-radius:20px;padding:10px;display:grid;justify-items:center;align-content:start;gap:2px;text-align:center;box-shadow:0 1px 0 var(--line)}
-.sack-c .sack{width:64px;height:80px;filter:none}
-.sack-c small{font-size:.66rem;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
-.sack-c b{font-size:.9rem;line-height:1.15}
-.sack-c span{font-family:var(--f-num);font-size:.7rem;color:var(--muted)}
-.sack-c.add{border:2px dashed var(--line);background:transparent;box-shadow:none;align-content:center;color:var(--accent);font-weight:800}
 #v-home{gap:22px}
 /* righe farina colorate */
 .flour-row select{box-shadow:inset 6px 0 0 var(--dot,#ddd)}
@@ -789,10 +789,8 @@ body.sheet-open{overflow:hidden}
     <div class="live" id="home-live"></div>
     <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
-    <section id="home-diary-sec" aria-labelledby="h-diary" hidden><div class="sec-h"><h3 id="h-diary">Diario delle cotture</h3></div><div class="diary" id="home-diary"></div></section>
-    <section aria-labelledby="h-pan"><div class="sec-h"><h3 id="h-pan">La tua dispensa</h3><button type="button" class="linkish" data-goto="farine">Farine e confronto</button></div><div class="pantry" id="home-pantry"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 64</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 67</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -917,6 +915,16 @@ body.sheet-open{overflow:hidden}
     <div class="view" id="g-tecnica"></div>
   </section>
 
+  <!-- DIARIO -->
+  <section class="view" id="v-diario" aria-labelledby="h-diario" hidden>
+    <div>
+      <h2 id="h-diario">Diario delle cotture</h2>
+      <p class="lede">I pani che hai sfornato, con voto, foto e un consiglio per la volta dopo.</p>
+    </div>
+    <p class="small muted" id="diary-empty" hidden>Non hai ancora salvato nessuna cottura. Dopo aver sfornato, vai in Impasto → Riepilogo e segna com'è venuto: lo ritrovi qui.</p>
+    <div class="diary" id="diary-list"></div>
+  </section>
+
   <!-- LIEVITI -->
   <section class="view" id="v-lieviti" aria-labelledby="h-lieviti" hidden>
     <div>
@@ -934,6 +942,7 @@ body.sheet-open{overflow:hidden}
     <button class="tab" data-view="impasto" type="button"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 3.6-7 8-7s8 3 8 7c0 2-1.5 3-3 3H7c-1.5 0-3-1-3-3z"/><path d="M8 11.5c1-1.2 2-1.2 3 0M13 11.5c1-1.2 2-1.2 3 0"/></svg>Impasto</button>
     <button class="tab" data-view="farine" type="button"><svg viewBox="0 0 24 24"><path d="M12 21V8"/><path d="M12 12c-2-0.5-3.5-2-3.5-4 2 .3 3.5 1.8 3.5 4zM12 12c2-.5 3.5-2 3.5-4-2 .3-3.5 1.8-3.5 4zM12 16.5c-2-.5-3.5-2-3.5-4 2 .3 3.5 1.8 3.5 4zM12 16.5c2-.5 3.5-2 3.5-4-2 .3-3.5 1.8-3.5 4zM12 7.5c-1-1-1-2.6 0-4.5 1 1.9 1 3.5 0 4.5z"/></svg>Farine</button>
     <button class="tab" data-view="tecnica" type="button"><svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v4.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L7 13.5"/></svg>Tecnica</button>
+    <button class="tab" data-view="diario" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18M11 8h4M11 12h4"/></svg>Diario</button>
     <button class="tab" data-view="lieviti" type="button"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v3.5a6 6 0 0 0-3 5.2V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7.3a6 6 0 0 0-3-5.2V3"/><circle cx="10.5" cy="14" r="1.2"/><circle cx="14" cy="16.5" r="1"/><circle cx="13.5" cy="12" r=".8"/></svg>Lieviti</button>
   </div>
 </nav>
@@ -2101,6 +2110,14 @@ function compute(){
     return "";
   };
 
+  /* la puntata comprende le pieghe: la parentesi parte dalla puntata e si chiude dopo l'ultima piega, dove la spunti */
+  const bHead = steps.findIndex(x => x.period && x.t >= 0 && /^Puntata/.test(x.h));
+  let bEnd = -1;
+  if (bHead >= 0){ let j = bHead + 1; while (j < steps.length && steps[j].fold) j++; if (j - 1 > bHead) bEnd = j - 1; }
+  const bulkClose = () => { const pu = steps[bHead], nx = steps.find((x, j) => j > bEnd && !x.fold && x.h !== "Accendi il forno"), c = nx && nx.t >= 0 ? clock("00:00", nx.real) : null;
+    return `<li class="tl br br-end ${pu.done ? "done" : ""}"><div class="t">${c ? c.s + (c.day ? `<small>${dayW(c.day)}</small>` : "") : ""}</div><div class="dot"></div>
+      <div class="b"><h4>Fine della puntata</h4>${pu.done ? "" : `<p>Finite le pieghe, l'impasto cresce tranquillo fino a qui. Spunta quando la puntata è finita.</p>`}${markUI(pu, bHead)}</div></li>`; };
+
   /* ===== render ===== */
   const pct = v => `${clamp((v-50)/50*100,0,100).toFixed(1)}%`;
   const levRow = S.lev==="essic"
@@ -2158,9 +2175,9 @@ function compute(){
       ? `<div class="mk-info">${yS && yS.done ? `Orari ricalcolati da quando hai messo il lievito, alle <b>${hhmm(S.marks.lievito)}</b>.` : "Orari ricalcolati dai passi che hai segnato."} Se un orario è sbagliato, toccalo e correggilo. <button type="button" class="linkish" id="mk-reset">Ricomincia</button></div>`
       : `<div class="mk-info">Quando metti il lievito tocca <b>Ho messo il lievito adesso</b>: da quel momento parte la puntata e ricalcolo tutti gli orari. Puoi segnare anche gli altri passi quando li fai.</div>`}
     <ol class="timeline">
-      ${steps.map((s,i) => { const c = s.t < 0 ? null : clock("00:00", s.real); return `<li class="tl ${s.cold?"cold":""} ${s.fold?"fold":""} ${s.done?"done":""} ${i===nextIdx?"next":""}">
+      ${steps.map((s,i) => { const close = i === bEnd ? bulkClose() : ""; const c = s.t < 0 ? null : clock("00:00", s.real); return `<li class="tl ${s.cold?"cold":""} ${s.fold?"fold":""} ${bEnd >= 0 && i >= bHead && i <= bEnd ? "br" : ""} ${i === bHead && bEnd >= 0 ? "br-start" : ""} ${s.done?"done":""} ${i===nextIdx?"next":""}">
         <div class="t">${c ? c.s + (c.day ? `<small>${dayW(c.day)}</small>` : "") : "prima"}</div><div class="dot"></div>
-        <div class="b"><h4>${s.h}</h4>${s.late ? `<p class="late-note">${s.h === "Accendi il forno" ? "L'orario previsto è passato: accendilo adesso. Ho spostato gli orari da qui in avanti." : "Inforna appena il forno è caldo: ho spostato l'orario ad adesso."}</p>` : ""}${s.cold && !teg ? fridgeWin(s) : ""}${s.p && !s.done?`<p>${s.p}</p>`:""}${/cottura/i.test(s.h) && !/Accendi/.test(s.h) ? `<div id="ferm-steps"></div>` : ""}${markUI(s,i)}${s.foldCtl ? `<div class="fold-ctl"><button type="button" class="chipbtn" id="fold-add">+ Aggiungi una piega</button>${s.foldCtl.n > (s.foldCtl.min ?? 1) ? `<button type="button" class="chipbtn" id="fold-del">− Togli l'ultima</button>` : ""}${s.foldCtl.n !== s.foldCtl.nRec ? `<button type="button" class="linkish" id="fold-rec">torna a ${s.foldCtl.nRec}</button>` : ""}</div>` : ""}${s.g && !s.done?`<button class="linkish" data-guide="${s.g}" type="button">Come si fa</button>`:""}</div></li>`; }).join("")}
+        <div class="b"><h4>${s.h}</h4>${s.late ? `<p class="late-note">${s.h === "Accendi il forno" ? "L'orario previsto è passato: accendilo adesso. Ho spostato gli orari da qui in avanti." : "Inforna appena il forno è caldo: ho spostato l'orario ad adesso."}</p>` : ""}${s.cold && !teg ? fridgeWin(s) : ""}${s.p && !s.done?`<p>${s.p}</p>`:""}${/cottura/i.test(s.h) && !/Accendi/.test(s.h) ? `<div id="ferm-steps"></div>` : ""}${i === bHead && bEnd >= 0 ? (s.done ? "" : `<p class="small muted">La spunti in fondo, dopo le pieghe.</p>`) : markUI(s,i)}${s.foldCtl ? `<div class="fold-ctl"><button type="button" class="chipbtn" id="fold-add">+ Aggiungi una piega</button>${s.foldCtl.n > (s.foldCtl.min ?? 1) ? `<button type="button" class="chipbtn" id="fold-del">− Togli l'ultima</button>` : ""}${s.foldCtl.n !== s.foldCtl.nRec ? `<button type="button" class="linkish" id="fold-rec">torna a ${s.foldCtl.nRec}</button>` : ""}</div>` : ""}${s.g && !s.done?`<button class="linkish" data-guide="${s.g}" type="button">Come si fa</button>`:""}</div></li>${close}`; }).join("")}
     </ol>
     <div class="new-recipe"><button type="button" class="btn primary" id="new-recipe">Nuova ricetta</button><p class="small muted">Azzera tutto: farine, grammi, dose, orari segnati e pieghe aggiunte. Restano solo temperatura della cucina e del frigo, planetaria, malto e tipo di lievito.</p></div>
   </section>
@@ -2882,7 +2899,7 @@ function renderDiaryForm(){
   const seg = (k) => `<div class="seg dy-seg" data-dk="${k}">${DY[k].map(([v,l]) => `<button type="button" data-dv="${v}" aria-pressed="${dyForm[k] === v}">${l}</button>`).join("")}</div>`;
   box.innerHTML = `<section class="card dy" aria-labelledby="h-dy">
     <div class="sect-h"><h3 id="h-dy">Com'è venuto?</h3><span class="muted small">diario delle cotture</span></div>
-    <p class="small muted">Dopo averlo assaggiato segna com'è venuto: lo ritrovi in Home, con la ricetta da rifare e un consiglio per la volta dopo.</p>
+    <p class="small muted">Dopo averlo assaggiato segna com'è venuto: lo ritrovi nel Diario, con la ricetta da rifare e un consiglio per la volta dopo.</p>
     <div class="field"><span class="lbl">Voto</span><div class="stars" role="radiogroup" aria-label="Voto">${[1,2,3,4,5].map(i => `<button type="button" role="radio" aria-checked="${dyForm.r === i}" aria-label="${i} su 5" data-star="${i}" class="${i <= dyForm.r ? "on" : ""}">★</button>`).join("")}</div></div>
     <div class="field"><span class="lbl">Sviluppo</span>${seg("rise")}</div>
     <div class="field"><span class="lbl">Mollica</span>${seg("crumb")}</div>
@@ -2927,8 +2944,8 @@ document.addEventListener("click", e => {
 });
 let dyAll = false;
 function renderDiary(){
-  const sec = $("#home-diary-sec"), box = $("#home-diary"); if (!sec || !box) return;
-  sec.hidden = !diary.length;
+  const box = $("#diary-list"), empty = $("#diary-empty"); if (!box) return;
+  if (empty) empty.hidden = diary.length > 0;
   const lab = (k, v) => (DY[k].find(x => x[0] === v) || [, v])[1];
   const list = dyAll ? diary : diary.slice(0, 3);
   box.innerHTML = list.map(en => { const d = new Date(en.d);
@@ -2970,11 +2987,10 @@ function formulaSvg(k){
 /* la Home si disegna sempre: anche con una ricetta vuota (dopo "Nuova ricetta") e anche se una parte va in errore */
 function renderHome(){
   try{ renderSaved(); }catch(e){ console.error(e); }
-  try{ renderDiary(); }catch(e){ console.error(e); }
   try{ renderHomeMain(); }catch(e){ console.error(e); }
 }
 function renderHomeMain(){
-  const live = $("#home-live"), fm = $("#home-formulas"), pa = $("#home-pantry"), ti = $("#home-tips");
+  const live = $("#home-live"), fm = $("#home-formulas"), ti = $("#home-tips");
   if (!live) return;
   const d = window._day;
   if (d && d.started){
@@ -2994,16 +3010,12 @@ function renderHomeMain(){
     live.innerHTML = `<div class="live-h idle"><i></i>Nessun pane in corso</div><div class="live-main"><div><b>Scegli una formula qui sotto</b><span>Quando metti il lievito, qui vedi il prossimo passo e l'ora.</span></div></div>`;
   }
   fm.innerHTML = FORMULAS.map(([k, sub, tone]) => `<button class="f-card ${tone}${S.style === k ? " on" : ""}" type="button" data-formula="${k}">${formulaSvg(k)}<b>${esc(RECIPES[k].l.replace(" / baguette",""))}</b><span class="sub">${sub}</span></button>`).join("");
-  const ids = [...new Set([...S.rows.map(r => r.id), ...custom.map(f => f.id)])].slice(0, 8);
-  pa.innerHTML = ids.map(id => flourById(id)).filter(Boolean).map(f => `<button type="button" class="sack-c" data-fs-home="${f.id}">${sackSvg(f)}<small>${esc(f.b)}</small><b>${esc(f.n)}</b><span>W ${f.w ? fmt(wOf(f)) : "≈ " + fmt(Math.round(wOf(f)/10)*10)} · ${fmt(protOf(f),1)}%</span></button>`).join("") + `<button type="button" class="sack-c add" id="home-addflour">+ Aggiungi<br>una farina</button>`;
   const tips = d && d.notes ? d.notes : [];
   ti.closest("section").hidden = !tips.length;
   ti.innerHTML = tips.map(([k,t]) => `<div class="note ${k}">${ICON[k]}<p>${t}</p></div>`).join("");
 }
 $("#home-formulas").addEventListener("click", e => { const b = e.target.closest("[data-formula]"); if (!b) return;
   S.style = b.dataset.formula; S.hOver = null; markEdited(); renderStyleSegs(); compute(); go("impasto"); setPane("impasto"); toast(`${RECIPES[S.style].l}: ora scegli le farine`); });
-$("#home-pantry").addEventListener("click", e => { const b = e.target.closest("[data-fs-home]"); if (b){ openFlour(b.dataset.fsHome); return; }
-  if (e.target.closest("#home-addflour")) goCustom(); });
 setInterval(() => {
   if (!$("#v-home").hidden) renderHome();
   /* aggiorna la linea "adesso" del grafico mentre il pane è in corso, ma mai mentre stai scrivendo o scegliendo un orario */
@@ -3012,11 +3024,12 @@ setInterval(() => {
 }, 60000);
 
 /* ===== navigazione ===== */
-const VIEWS = ["home","impasto","farine","tecnica","lieviti"];
+const VIEWS = ["home","impasto","farine","tecnica","diario","lieviti"];
 function go(v, noHash){
   if (!VIEWS.includes(v)) v = "home";
   VIEWS.forEach(x => { $("#v-"+x).hidden = x !== v; });
   if (v === "home") renderHome();
+  if (v === "diario"){ try{ renderDiary(); }catch(e){ console.error(e); } }
   $$(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === v ? "page" : "false"));
   if (!noHash && location.hash !== "#"+v) { try{ history.replaceState(null, "", "#"+v); }catch(e){ location.hash = v; } }
   window.scrollTo(0,0);
