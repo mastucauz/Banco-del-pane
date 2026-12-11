@@ -464,8 +464,11 @@ body.sheet-open{overflow:hidden}
 #fric-info .linkish{font-size:inherit}
 
 /* ===== v4: home, mix, attrezzatura, tempi ===== */
-.tabs-in{grid-template-columns:repeat(6,1fr)}
-.tab{font-size:.66rem}
+.tabs-in{grid-template-columns:repeat(4,1fr)}
+.tab{font-size:.72rem}
+/* v68: Farine, Tecnica e Lieviti stanno dentro Database */
+.dbnav{margin:0 0 4px}
+.dbnav button{flex:1}
 :root{--t-peach:#F6D9BF; --t-wheat:#F1E2B8; --t-sand:#EADCC6; --t-olive:#DDE5C2; --t-tomato:#F5CFC4; --t-sky:#D6E3EA}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--t-peach:#3A2618; --t-wheat:#352C17; --t-sand:#30261C; --t-olive:#262D19; --t-tomato:#3A1E19; --t-sky:#1C272D} }
 :root[data-theme="dark"]{--t-peach:#3A2618; --t-wheat:#352C17; --t-sand:#30261C; --t-olive:#262D19; --t-tomato:#3A1E19; --t-sky:#1C272D}
@@ -705,6 +708,8 @@ body.sheet-open{overflow:hidden}
 #lv-empty{display:none}
 #v-impasto.no-flour[data-pane="lievitazione"] #lv-empty{display:block}
 #v-impasto.no-flour .card[data-p="lievitazione"]:not(#lv-empty), #v-impasto.no-flour .pnext[data-p="lievitazione"], #v-impasto.no-flour #top-alerts{display:none!important}
+/* v68: senza farina niente tempi di cottura né prova della temperatura */
+#v-impasto.no-flour .ol-bake, #v-impasto.no-flour #bake-play{display:none!important}
 .dose-why{margin:10px 0 0}
 .water-hot{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warn-bg);color:var(--ink)}
 .fpick{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:var(--sunken);border-radius:14px;padding:10px 12px;margin:0 0 14px}
@@ -790,7 +795,7 @@ body.sheet-open{overflow:hidden}
     <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 67</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 68</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -826,7 +831,7 @@ body.sheet-open{overflow:hidden}
       <div class="field" id="crust-field"><span class="lbl">La crosta che vuoi</span><div class="seg crust-seg" id="seg-crust"></div></div>
       <div id="bake-play" class="bplay"></div>
       <div class="field"><span class="lbl">Impasto</span><div class="eq" id="eq-mixer"></div></div>
-      <div class="field fric"><label for="in-dtemp">Impasto misurato a fine lavoro</label><div class="fric-row"><div class="unit" data-u="°C"><input id="in-dtemp" type="text" data-num inputmode="decimal" placeholder="es. 26"></div><button type="button" class="btn" id="fric-save">Taratura</button></div><p class="small muted" id="fric-info"></p></div>
+      <div hidden class="field fric"><label for="in-dtemp">Impasto misurato a fine lavoro</label><div class="fric-row"><div class="unit" data-u="°C"><input id="in-dtemp" type="text" data-num inputmode="decimal" placeholder="es. 26"></div><button type="button" class="btn" id="fric-save">Taratura</button></div><p class="small muted" id="fric-info"></p></div>
     </div>
 
     <div class="card" id="lv-empty" data-p="lievitazione"></div>
@@ -878,6 +883,7 @@ body.sheet-open{overflow:hidden}
 
   <!-- FARINE -->
   <section class="view" id="v-farine" aria-labelledby="h-farine" hidden>
+    <div class="seg dbnav" role="group" aria-label="Database"><button type="button" data-goto="farine">Farine</button><button type="button" data-goto="lieviti">Lieviti</button><button type="button" data-goto="tecnica">Tecnica</button></div>
     <div>
       <h2 id="h-farine">Farine</h2>
       <p class="lede">Proteine e forza (W) delle farine più comuni. Dove il mulino non dichiara il W ho messo una stima: controlla sempre la confezione e correggi i valori se li hai.</p>
@@ -906,6 +912,7 @@ body.sheet-open{overflow:hidden}
 
   <!-- PIEGHE / TECNICA -->
   <section class="view" id="v-tecnica" aria-labelledby="h-tecnica" hidden>
+    <div class="seg dbnav" role="group" aria-label="Database"><button type="button" data-goto="farine">Farine</button><button type="button" data-goto="lieviti">Lieviti</button><button type="button" data-goto="tecnica">Tecnica</button></div>
     <div>
       <h2 id="h-tecnica">Tecnica</h2>
       <p class="lede">Come si lavora l'impasto, passo per passo: impastare, pieghe, formatura, tagli e cottura.</p>
@@ -927,6 +934,7 @@ body.sheet-open{overflow:hidden}
 
   <!-- LIEVITI -->
   <section class="view" id="v-lieviti" aria-labelledby="h-lieviti" hidden>
+    <div class="seg dbnav" role="group" aria-label="Database"><button type="button" data-goto="farine">Farine</button><button type="button" data-goto="lieviti">Lieviti</button><button type="button" data-goto="tecnica">Tecnica</button></div>
     <div>
       <h2 id="h-lieviti">Lieviti, ingredienti e strumenti</h2>
       <p class="lede">Birra fresco o secco, lievito madre e licoli: differenze, conversioni e come farli nascere da zero. In fondo, gli strumenti che servono davvero.</p>
@@ -940,10 +948,8 @@ body.sheet-open{overflow:hidden}
   <div class="tabs-in">
     <button class="tab" data-view="home" type="button"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
     <button class="tab" data-view="impasto" type="button"><svg viewBox="0 0 24 24"><path d="M4 15c0-4 3.6-7 8-7s8 3 8 7c0 2-1.5 3-3 3H7c-1.5 0-3-1-3-3z"/><path d="M8 11.5c1-1.2 2-1.2 3 0M13 11.5c1-1.2 2-1.2 3 0"/></svg>Impasto</button>
-    <button class="tab" data-view="farine" type="button"><svg viewBox="0 0 24 24"><path d="M12 21V8"/><path d="M12 12c-2-0.5-3.5-2-3.5-4 2 .3 3.5 1.8 3.5 4zM12 12c2-.5 3.5-2 3.5-4-2 .3-3.5 1.8-3.5 4zM12 16.5c-2-.5-3.5-2-3.5-4 2 .3 3.5 1.8 3.5 4zM12 16.5c2-.5 3.5-2 3.5-4-2 .3-3.5 1.8-3.5 4zM12 7.5c-1-1-1-2.6 0-4.5 1 1.9 1 3.5 0 4.5z"/></svg>Farine</button>
-    <button class="tab" data-view="tecnica" type="button"><svg viewBox="0 0 24 24"><path d="M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9a1.5 1.5 0 0 1 3 0v4.5a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L4 14.5a1.5 1.5 0 0 1 2.4-1.8L7 13.5"/></svg>Tecnica</button>
+    <button class="tab" data-view="db" type="button"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13"/><path d="M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg>Database</button>
     <button class="tab" data-view="diario" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v18M11 8h4M11 12h4"/></svg>Diario</button>
-    <button class="tab" data-view="lieviti" type="button"><svg viewBox="0 0 24 24"><path d="M8 3h8M9 3v3.5a6 6 0 0 0-3 5.2V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7.3a6 6 0 0 0-3-5.2V3"/><circle cx="10.5" cy="14" r="1.2"/><circle cx="14" cy="16.5" r="1"/><circle cx="13.5" cy="12" r=".8"/></svg>Lieviti</button>
   </div>
 </nav>
 <div class="toast" id="toast" hidden></div>
@@ -1247,7 +1253,7 @@ const MALT_DEF = {dia:0.2, estr:0.5, nodia:1};
 const MALT_NAME = {dia:"Malto d'orzo diastasico in polvere", estr:"Estratto di malto diastasico (liquido)", nodia:"Malto d'orzo non diastasico / sciroppo"};
 
 /* attrito dell'impastatrice: stima di partenza, poi tarata da te con la temperatura misurata */
-const FRIC_BASE = {mano:3, planetaria:12, spirale:10};
+const FRIC_BASE = {mano:3, planetaria:12, spirale:6};
 let lastFric = {fr:3, k:3};
 const fricOf = () => { const t = (S.fric || {})[S.mixer]; return t != null ? t : FRIC_BASE[S.mixer] ?? 3; };
 function renderFricInfo(){
@@ -2329,7 +2335,7 @@ function renderEq(){
   const ov = S.oven || "casa";
   o.innerHTML = OVENS.map(([k,l,sub]) => `<button type="button" class="eqc" data-oven="${k}" aria-pressed="${ov===k}">${EQ_SVG[k]}<b>${l}</b><small>${sub}</small></button>`).join("");
   m.innerHTML = MIXERS.map(([k,l]) => { const tuned = (S.fric||{})[k] != null; const fr = tuned ? S.fric[k] : FRIC_BASE[k];
-    return `<button type="button" class="eqc" data-mixer="${k}" aria-pressed="${S.mixer===k}">${EQ_SVG[k]}<b>${l}</b><small>attrito ${fmt(fr)} °C${tuned ? " · tarato" : ""}</small></button>`; }).join("");
+    return `<button type="button" class="eqc" data-mixer="${k}" aria-pressed="${S.mixer===k}">${EQ_SVG[k]}<b>${l}</b><small>attrito ${fmt(fr)} °C</small></button>`; }).join("");
   const R = RECIPES[S.style], teg = R && R.kind === "teglia", oi = ovenInfo(teg);
   $("#oven-line").innerHTML = `<span>Preriscaldo</span><b>${oi.pre} min</b><span>Temperatura</span><b>${oi.temp}</b>${teg ? "" : `<p class="ol-bake">Cottura del pane: <b>${crustBake().line}</b></p>`}${oi.warn ? `<p>${oi.warn}</p>` : ""}`;
   const cf = $("#crust-field"); if (cf){ cf.hidden = teg; $("#seg-crust").innerHTML = CRUSTS.map(([k,l,sub]) => `<button type="button" data-crust="${k}" aria-pressed="${(S.crust||"classica")===k}">${l}<small>${sub}</small></button>`).join(""); }
@@ -2407,8 +2413,7 @@ function drawBake(T){
     <p class="bp-txt">${txt}</p>
     <div class="bp-lim"><div><span>Mai prima di</span><b>${bkMin(M.crumb * 1.05)}</b><small>prima la mollica è cruda</small></div><div class="hot"><span>Mai oltre</span><b>${bkMin(Math.max(M.c2, M.crumb * 1.05))}</b><small>dopo la crosta brucia</small></div></div>
     ${teg ? "" : `<p class="small" style="margin:6px 0 0">Se hai un termometro: al cuore 96–98 °C vuol dire cotto.</p>`}${warn}
-    ${T !== rg.def ? `<p class="bp-off">Stai provando ${T} °C, non la consigliata. Gli orari dell'app restano calcolati a ${rg.def} °C. <button type="button" class="linkish" id="bk-def">Torna a ${rg.def} °C</button></p>` : ""}
-    <p class="small muted" style="margin:8px 0 0">È una mia stima, tarata sui tempi delle ricette${teg ? (R.src ? " e della loro fonte" : "") : " e su King Arthur (pane da 900 g a 250 °C: 45–50 minuti)"}${S.style === "pizza" && S.oven === "pizza" ? "; per il forno da pizza il disciplinare AVPN dice 60–90 secondi" : ""}. Conta il colore${teg ? "" : " e, per il pane, 96–98 °C al cuore"}.</p>`;
+    ${T !== rg.def ? `<p class="bp-off">Stai provando ${T} °C, non la consigliata. Gli orari dell'app restano calcolati a ${rg.def} °C. <button type="button" class="linkish" id="bk-def">Torna a ${rg.def} °C</button></p>` : ""}`;
   const d = $("#bk-def"); if (d) d.onclick = () => { S.bakeT = null; save(); renderBake(); };
 }
 /* ===== crosta: cambia tempi e modo di cottura del pane ===== */
@@ -3025,12 +3030,17 @@ setInterval(() => {
 
 /* ===== navigazione ===== */
 const VIEWS = ["home","impasto","farine","tecnica","diario","lieviti"];
+const DBV = ["farine","lieviti","tecnica"];
+let lastDb = "farine";
 function go(v, noHash){
+  if (v === "db") v = lastDb;
   if (!VIEWS.includes(v)) v = "home";
+  if (DBV.includes(v)) lastDb = v;
   VIEWS.forEach(x => { $("#v-"+x).hidden = x !== v; });
   if (v === "home") renderHome();
   if (v === "diario"){ try{ renderDiary(); }catch(e){ console.error(e); } }
-  $$(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === v ? "page" : "false"));
+  $$(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === v || (t.dataset.view === "db" && DBV.includes(v)) ? "page" : "false"));
+  $$(".dbnav [data-goto]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.goto === v)));
   if (!noHash && location.hash !== "#"+v) { try{ history.replaceState(null, "", "#"+v); }catch(e){ location.hash = v; } }
   window.scrollTo(0,0);
 }
