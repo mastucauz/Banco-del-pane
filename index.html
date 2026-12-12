@@ -795,7 +795,7 @@ body.sheet-open{overflow:hidden}
     <section aria-labelledby="h-form"><div class="sec-h"><h3 id="h-form">Formule</h3></div><div class="formulas" id="home-formulas"></div></section>
     <section id="home-saved-sec" aria-labelledby="h-saved" hidden><div class="sec-h"><h3 id="h-saved">Le mie ricette</h3></div><div class="saved" id="home-saved"></div></section>
     <section aria-labelledby="h-tips"><div class="sec-h"><h3 id="h-tips">Prima di iniziare</h3></div><div class="notes" id="home-tips"></div></section>
-    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 68</p>
+    <p class="small muted app-ver" style="text-align:center">Banco del Pane · versione 71</p>
   </section>
 
   <section class="view" id="v-impasto" aria-labelledby="h-impasto" hidden>
@@ -852,7 +852,7 @@ body.sheet-open{overflow:hidden}
       <div class="field"><span class="lbl">Voglio il pane</span><div class="seg" id="seg-endday"></div></div>
       <div class="field" id="coldtoday-field"><span class="lbl">Frigo in giornata</span><div class="seg" id="seg-coldtoday"></div><p class="small muted">Facoltativo: dopo la puntata formi il pane e lo lasci qualche ora in frigo, poi inforni la sera direttamente dal frigo. Più aroma, e il pane freddo si taglia meglio.</p></div>
       <div class="field" id="freezer-field"><span class="lbl">Freezer prima di infornare</span><div class="seg" id="seg-freezer"></div><p class="small muted">Facoltativo: qualche minuto in freezer dopo l'appretto rassoda la superficie e il taglio viene più netto.</p></div>
-      <div class="field"><label for="in-ovenat">Voglio infornare alle</label><div class="ovenat-row"><input id="in-ovenat" type="time"><button type="button" class="linkish" id="ovenat-auto" hidden>lo decidi tu</button></div><p class="small muted" id="ovenat-info"></p></div>
+      <div class="field"><label for="in-ovenat">Voglio infornare alle</label><div class="ovenat-row"><input id="in-ovenat" type="time"><button type="button" class="linkish" id="ovenat-auto" hidden>lo decidi tu</button></div><p class="small muted" id="ovenat-info"></p><div id="keep-wrap"><span class="lbl">Se inizio più tardi</span><div class="seg" id="seg-keep"></div><p class="small muted" id="keep-info"></p></div></div>
       <div class="nums">
         <div class="field"><label for="in-temp">Cucina</label><div class="unit" data-u="°C"><input id="in-temp" type="text" data-num min="12" max="34" step="1" inputmode="decimal"></div></div>
         <div class="field" id="fridge-field"><label for="in-fridge">Frigo</label><div class="unit" data-u="°C"><input id="in-fridge" type="text" data-num min="1" max="10" step="1" inputmode="decimal"></div></div>
@@ -1218,7 +1218,7 @@ const DEFAULT = {
   rows:[{id:"petra-1111", g:700},{id:"cap-integrale", g:300}],
   style:"pagnotta", level:"intermedio", lev:"fresco", temp:22,
   start:"08:00", endDay:0, ftemp:null, malt:"no", maltPct:null,
-  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, example:true, panW:30, panL:40, panN:1
+  pieces:1, salt:2.0, mixer:"mano", hOver:null, fridgeT:4, myDose:null, crumb:"regolare", oven:"casa", crust:"classica", ovenAt:null, pane:"impasto", chk:{}, pf:"no", pfQ:null, pfH:null, pfT:null, freezer:0, coldToday:0, keep:"ora", fixDose:null, example:true, panW:30, panL:40, panN:1
 };
 let S = Object.assign({}, DEFAULT, store.get("bdp_state", {}));
 if (!RECIPES[S.style]) { S.style = "pagnotta"; if (Array.isArray(S.rowsPane) && S.rowsPane.length) S.rows = S.rowsPane; }
@@ -1246,6 +1246,8 @@ function pfConf(){
 const FREEZERS = [[0,"No"],[15,"15 min"],[20,"20 min"],[30,"30 min"]];
 /* "Oggi" con qualche ora di frigo: puntata in cucina, formi, appretto in frigo, inforni la sera direttamente dal frigo */
 const COLDTODAY = [[0,"No"],[4,"4 h"],[6,"6 h"],[8,"8 h"]];
+/* se inizi più tardi del previsto: tengo l'ora di infornata (e la dose sale) oppure tengo la dose (e l'infornata si sposta) */
+const KEEPS = [["ora","Alzo il lievito"],["dose","Sposto l'infornata"]];
 const coldToday = () => S.endDay === 0 && S.coldToday > 0 ? S.coldToday : 0;
 const ENDDAYS = [[0,"Oggi"],[1,"Domani (notte in frigo)"],[2,"Dopodomani (2 notti in frigo)"]];
 const MALTS = [["no","Niente"],["dia","Diastasico in polvere"],["estr","Estratto diastasico (liquido)"],["nodia","Non diastasico o sciroppo"]];
@@ -1498,9 +1500,8 @@ function makePlan(lev, A, overheadH){
 }
 /* "Uso già una mia dose": tengo la dose e adatto i tempi, in modo che dose e tempi siano coerenti */
 function adaptToDose(P, pct, overheadH){
-  const need = eqFor(pct), f = P.f, now = P.startMin;
-  const out = Object.assign({}, P, {fresh: pct, own: true, ownNeed: need, ownMsg: ""});
-  if (P.starter) return P;
+  const need = P.starter ? 8 * Math.sqrt(20 / pct) : eqFor(pct), f = P.f, now = P.startMin;
+  const out = Object.assign({}, P, P.starter ? {lmPct: pct} : {fresh: pct}, {own: true, ownNeed: need, ownMsg: ""});
   if (P.mode === "room"){
     const use = need / f;
     out.use = use; out.eq = need; out.bulk = use * (RECIPES[S.style].kind==="teglia" ? 0.6 : 0.65); out.app = use - out.bulk;
@@ -1648,6 +1649,17 @@ function compute(){
   if (yeastLev && S.myDose > 0){
     const pct = S.myDose / kLev / (A.F * (1 - (PFc ? PFc.q/100 : 0))) * 100;
     P = adaptToDose(P, pct, overheadH); P.locked = false;
+  } else if (S.keep === "dose" && !lk){
+    /* dose fissa: la prima volta (o se cambi ricetta, giorno, frigo o ora di infornata) prendo la dose di adesso;
+       poi la tengo e, se inizi più tardi, sposto l'infornata invece di alzare il lievito */
+    const d = new Date(), today = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+    const key = [today, S.lev, S.style, S.endDay, coldToday(), S.ovenAt, S.pf].join("|");
+    if (!S.fixDose || S.fixDose.key !== key){
+      S.fixDose = {key, pct: P.starter ? P.lmPct : P.fresh, from: P.startMin, to: P.startMin + P.total*60}; save();
+    }
+    const fx = S.fixDose;
+    P = Object.assign(adaptToDose(P, fx.pct, overheadH), {own: false, fixed: true, fixFrom: fx.from, fixTo: fx.to});
+    if (P.starter) P.lmPct = fx.pct; else P.fresh = fx.pct;
   }
   const usesStarter = P.starter;
   S.start = "00:00";
@@ -1713,6 +1725,7 @@ function compute(){
       <div><span>Prima lievitazione</span><b>${hm(P.bulk)}</b></div>
       ${P.mode==="fridge" ? `<div><span>In frigo (${fridgeT()} °C)</span><b>${hm(P.fh)}</b></div>${P.post?`<div><span>Fuori frigo</span><b>${hm(P.post)}</b></div>`:""}` : `<div><span>Seconda lievitazione</span><b>${hm(P.app)}</b></div>`}
       <div><span>Inforni</span><b id="pb-end">${at(endMin)}</b></div>
+      <div><span>Tempo totale</span><b id="pb-total">${hm(P.total)}</b></div>
     </div>
     ${(() => { const segs = [{l:"Puntata", h:P.bulk, c:"warm"}];
       if (P.mode === "fridge"){ segs.push({l:"Frigo", h:P.fh, c:"cold"}); if (P.post > 0.1) segs.push({l:"Fuori frigo", h:P.post, c:"warm"}); }
@@ -1733,7 +1746,13 @@ function compute(){
   { const oa = $("#in-ovenat"); if (oa){
       if (document.activeElement !== oa) oa.value = at(endMin).split(" ")[0];
       $("#ovenat-auto").hidden = S.ovenAt == null;
-      $("#ovenat-info").textContent = S.ovenAt == null ? "Lo calcolo io. Se vuoi infornare a un'ora precisa cambialo: adatto dose e inizio per arrivare al picco proprio a quell'ora." : "Scelto da te: dose di lievito e ora di inizio sono calcolate per arrivare al picco a quest'ora.";
+      $("#keep-wrap").hidden = !!P.locked || !!P.own;
+      $("#keep-info").innerHTML = S.keep === "dose"
+        ? (P.fixed ? `Tengo ${yeastLev ? fmt(yG,1) + " g" : fmt(starter) + " g"} di ${S.lev === "lm" ? "lievito madre" : S.lev === "licoli" ? "licoli" : "lievito"}, la dose calcolata per iniziare alle ${at(P.fixFrom).split(" ")[0]} e infornare alle ${at(P.fixTo).split(" ")[0]}. Servono ${hm(P.total)} in tutto: se inizi più tardi l'infornata si sposta dello stesso tempo. <button type="button" class="linkish" id="keep-reset">Ricalcola da adesso</button>${P.ownMsg ? ` <b>${P.ownMsg}</b>` : ""}` : "")
+        : "Se inizi più tardi tengo l'ora di infornata e aumento il lievito, così l'impasto è pronto in meno tempo.";
+      { const kr = $("#keep-reset"); if (kr) kr.onclick = () => { S.fixDose = null; markEdited(); compute(); }; }
+      if (P.fixed && S.ovenAt != null && Math.abs(endMin - S.endDay*1440 - S.ovenAt) > 4) $("#ovenat-info").textContent = `Avevi scelto le ${at(S.ovenAt).split(" ")[0]}. Con la stessa dose di lievito, iniziando adesso inforni alle ${at(endMin).split(" ")[0]}.`;
+      else $("#ovenat-info").textContent = S.ovenAt == null ? "Lo calcolo io. Se vuoi infornare a un'ora precisa cambialo: adatto dose e inizio per arrivare al picco proprio a quell'ora." : "Scelto da te: dose di lievito e ora di inizio sono calcolate per arrivare al picco a quest'ora.";
   } }
 
   /* tecnica pieghe */
@@ -3083,6 +3102,7 @@ function init(){
   renderEq();
   segButtons($("#seg-endday"), ENDDAYS, "endDay");
   segButtons($("#seg-coldtoday"), COLDTODAY, "coldToday");
+  segButtons($("#seg-keep"), KEEPS, "keep", () => { S.fixDose = null; });
   segButtons($("#seg-freezer"), FREEZERS, "freezer");
   segButtons($("#seg-pf"), PFS, "pf", () => { S.pfQ = S.pfH = S.pfT = null; ["#in-pfq","#in-pfh","#in-pft"].forEach(id => $(id).value = ""); });
   [["#in-pfq","pfQ"],["#in-pfh","pfH"],["#in-pft","pfT"]].forEach(([id,k]) => { const el = $(id); el.value = showIn(S[k]);
