@@ -819,6 +819,7 @@ body.sheet-open{overflow:hidden}
         <button class="btn ghost" id="go-custom" type="button">Non trovo la mia farina</button>
       </div>
       <div class="total-line"><span>Farina totale</span><span class="num" id="flour-total">0 g</span></div>
+      <div class="field" id="pieces-field"><label for="in-pieces">Quanti pezzi di pane</label><input id="in-pieces" type="text" data-num min="1" max="30" step="1" inputmode="decimal"><p class="small muted" id="pieces-note"></p></div>
       <div id="mix-box" class="mix-box"></div>
       <div id="recipe-info"></div>
       <div class="field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
@@ -863,7 +864,6 @@ body.sheet-open{overflow:hidden}
           <div class="nums">
             <div class="field"><label for="in-ftemp">Farina</label><div class="unit" data-u="°C"><input id="in-ftemp" type="text" data-num min="2" max="34" step="1" inputmode="decimal"></div></div>
             <div class="field"><label for="in-salt">Sale</label><div class="unit" data-u="%"><input id="in-salt" type="text" data-num min="1.2" max="3" step="0.1" inputmode="decimal"></div></div>
-            <div class="field" id="pieces-field"><label for="in-pieces">Pezzi</label><input id="in-pieces" type="text" data-num min="1" max="30" step="1" inputmode="decimal"></div>
           </div>
           <div class="field"><span class="lbl">Malto d'orzo</span><div class="seg" id="seg-malt"></div></div>
           <div class="nums" id="malt-box" hidden>
@@ -1675,6 +1675,7 @@ function compute(){
   renderRecipeInfo(A, H, R);
   $("#fp-name").textContent = R.l;
   window._bakeMass = teg ? null : total / Math.max(1, S.pieces || 1); renderEq(); renderBake();
+  { const pn = $("#pieces-note"); if (pn) pn.textContent = teg ? "" : `${(S.pieces||1) > 1 ? `${S.pieces} pezzi da circa ${fmt(total/S.pieces)} g` : `Un pezzo da circa ${fmt(total)} g`}: tempi e temperature di cottura seguono il peso di ogni pezzo.`; }
 
   /* temperatura dell'acqua (formula DDT) */
   const T = P.T, DDT = 25, fr = fricOf();
