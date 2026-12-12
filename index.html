@@ -819,6 +819,7 @@ body.sheet-open{overflow:hidden}
         <button class="btn ghost" id="go-custom" type="button">Non trovo la mia farina</button>
       </div>
       <div class="total-line"><span>Farina totale</span><span class="num" id="flour-total">0 g</span></div>
+      <div class="field" id="pieces-field"><label for="in-pieces">Quanti pezzi di pane</label><input id="in-pieces" type="text" data-num min="1" max="30" step="1" inputmode="decimal"><p class="small muted" id="pieces-note"></p></div>
       <div id="mix-box" class="mix-box"></div>
       <div id="recipe-info"></div>
       <div class="field"><span class="lbl">La tua esperienza con impasti umidi</span><div class="seg" id="seg-level"></div></div>
@@ -863,7 +864,6 @@ body.sheet-open{overflow:hidden}
           <div class="nums">
             <div class="field"><label for="in-ftemp">Farina</label><div class="unit" data-u="°C"><input id="in-ftemp" type="text" data-num min="2" max="34" step="1" inputmode="decimal"></div></div>
             <div class="field"><label for="in-salt">Sale</label><div class="unit" data-u="%"><input id="in-salt" type="text" data-num min="1.2" max="3" step="0.1" inputmode="decimal"></div></div>
-            <div class="field" id="pieces-field"><label for="in-pieces">Pezzi</label><input id="in-pieces" type="text" data-num min="1" max="30" step="1" inputmode="decimal"></div>
           </div>
           <div class="field"><span class="lbl">Malto d'orzo</span><div class="seg" id="seg-malt"></div></div>
           <div class="nums" id="malt-box" hidden>
@@ -1619,11 +1619,29 @@ function compute(){
   const started = !!(S.marks && (S.marks.lievito != null || S.marks.autolisi != null));
   if (!started) S.lockY = null;
   const lk = started && S.lockY && S.lockY.lev === S.lev && S.lockY.P ? S.lockY : null;
+  const curCh = `${S.endDay}|${coldToday()}`;
+  if (lk && lk.ch == null && lk.P.mode === P.mode){ lk.ch = curCh; save(); }
   if (lk){
     /* il programma resta quello di quando hai iniziato: stessa dose, stessi tempi. Se cambi la temperatura della cucina, adatto solo le ore in cucina */
     const L = lk.P, k = L.f / P.f;
+    const fresh = P;
     P = Object.assign({}, P, L, {f: P.f, T: P.T, why: "", ownMsg: "", locked: true});
-    if (L.mode === "room"){ P.use = L.use*k; P.bulk = L.bulk*k; P.app = L.app*k; P.total = overheadH + P.use; }
+    if (lk.ch == null ? L.mode !== fresh.mode : lk.ch !== curCh){
+      /* hai cambiato frigo sì/no o le ore di frigo dopo aver iniziato: la dose resta quella pesata,
+         la puntata resta com'era e ridistribuisco il resto della maturazione sulla nuova scelta */
+      const E = L.eq, bulk = L.bulk*k, left = Math.max(0, E - bulk*P.f);
+      if (fresh.mode === "room"){
+        const app = Math.max(0.5, left / P.f);
+        Object.assign(P, {mode:"room", bulk, app, use: bulk + app, fh: 0, post: 0, total: overheadH + bulk + app});
+      } else {
+        let fh = fresh.fh, post = 0;
+        const rest = left - fridgeEq(fh);
+        if (rest >= 0) post = rest / P.f;
+        else fh = Math.max(0.5, fridgeHoursFor(left));
+        Object.assign(P, {mode:"fridge", bulk, fh, post, app: post, total: overheadH + bulk + fh + post});
+        if (fh < fresh.fh - 0.2) P.why = `Con il lievito che hai già messo l'impasto regge circa ${hm(fh)} di frigo, non ${hm(fresh.fh)}: oltre arriverebbe in forno troppo lievitato.`;
+      }
+    } else if (L.mode === "room"){ P.use = L.use*k; P.bulk = L.bulk*k; P.app = L.app*k; P.total = overheadH + P.use; }
     else { P.bulk = L.bulk*k; P.post = (L.post||0)*k; P.app = P.post; P.total = overheadH + P.bulk + L.fh + P.post; }
   }
   const kLev = S.lev === "secco" ? 0.35 : S.lev === "essic" ? ESSIC_K : 1;
@@ -1646,7 +1664,7 @@ function compute(){
   const salt = flourTot * saltPct / 100;
   const yG = yeastLev ? levDose(S.lev, P, A.F - (PF ? PF.f : 0)) : 0;
   if (started && !lk){ const L = {}; ["mode","use","bulk","app","fh","post","eq","fresh","lmPct","f","total","starter","tol"].forEach(x => { if (P[x] !== undefined) L[x] = P[x]; });
-    S.lockY = {lev: S.lev, P: L}; save(); }
+    S.lockY = {lev: S.lev, P: L, ch: curCh}; save(); }
   const extras = teg && R.extra ? R.extra(A.F).filter(x => !(S.malt !== "no" && /[Mm]alto/.test(x[0]))) : [];
   const maltPct = S.malt === "no" ? 0 : (S.maltPct ?? MALT_DEF[S.malt]);
   $("#malt-box").hidden = S.malt === "no"; if (S.malt !== "no" && document.activeElement !== $("#in-malt")) $("#in-malt").value = showIn(maltPct);
@@ -1657,6 +1675,7 @@ function compute(){
   renderRecipeInfo(A, H, R);
   $("#fp-name").textContent = R.l;
   window._bakeMass = teg ? null : total / Math.max(1, S.pieces || 1); renderEq(); renderBake();
+  { const pn = $("#pieces-note"); if (pn) pn.textContent = teg ? "" : `${(S.pieces||1) > 1 ? `${S.pieces} pezzi da circa ${fmt(total/S.pieces)} g` : `Un pezzo da circa ${fmt(total)} g`}: tempi e temperature di cottura seguono il peso di ogni pezzo.`; }
 
   /* temperatura dell'acqua (formula DDT) */
   const T = P.T, DDT = 25, fr = fricOf();
